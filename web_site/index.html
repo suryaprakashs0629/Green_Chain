@@ -1,387 +1,780 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>GREEN CHAIN</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.7/minified/html5-qrcode.min.js"></script>
 
     <style>
         :root {
-            --dark-green: #2d5a31;
-            --primary-green: #4CAF50;
-            --accent-orange: #FF9800;
-            --light-beige: #FBFBF8;
-            --card-bg: #FFFFFF;
-            --text-color: #333333;
-            --border-color: #E0E0E0;
-            --shadow-color: rgba(0, 0, 0, 0.08);
+            --primary-green: #2E7D32;
+            --secondary-green: #66BB6A;
+            --accent-gold: #FFAB00;
+            --background-light: #F1F8E9; /* A very light green */
+            --card-bg: rgba(255, 255, 255, 0.75); /* Semi-transparent for a modern look */
+            --text-dark: #1B5E20; /* Dark green for text */
+            --text-medium: #558B2F;
+            --border-color: #C8E6C9;
+            --shadow-color: rgba(46, 125, 50, 0.15);
+            --error-red: #f44336;
+            --success-green: #4CAF50;
+            --primary-gradient: linear-gradient(45deg, var(--secondary-green), var(--primary-green));
+            --accent-gradient: linear-gradient(45deg, #FFD54F, var(--accent-gold));
         }
+        
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background-color: var(--light-beige); color: var(--text-color); line-height: 1.6; }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--background-light); 
+            color: var(--text-medium); 
+            line-height: 1.7; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
 
         #emoji-background { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; overflow: hidden; z-index: -1; }
-        .emoji { position: absolute; bottom: -50px; font-size: 2rem; opacity: 0; animation: floatUp 20s linear infinite; }
-        @keyframes floatUp { 0% { transform: translateY(0); } 10%, 90% { opacity: 0.15; } 100% { transform: translateY(-110vh); opacity: 0; } }
+        .emoji { position: absolute; bottom: -60px; font-size: 2.5rem; opacity: 0; animation: floatUp 30s linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 0; } 10%, 90% { opacity: 0.2; } 100% { transform: translateY(-110vh); opacity: 0; } }
 
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: var(--card-bg); box-shadow: 0 2px 8px var(--shadow-color); position: sticky; top: 0; z-index: 1000; }
-        .navbar .logo { font-size: 1.8rem; font-weight: 700; color: var(--dark-green); text-decoration: none; }
-        .navbar .nav-links a { color: #555; text-decoration: none; margin: 0 15px; font-weight: 500; }
+        .navbar { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 30px; 
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color); 
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .navbar .logo { font-size: 1.8rem; font-weight: 700; color: var(--primary-green); text-decoration: none; }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .navbar .nav-links a { color: var(--text-medium); text-decoration: none; margin: 0 10px; font-weight: 500; transition: color 0.3s; position: relative; }
         .navbar .nav-links a:hover { color: var(--primary-green); }
+        .navbar .nav-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -4px; left: 0; background-color: var(--primary-green); transition: width 0.3s; }
+        .navbar .nav-links a:hover::after { width: 100%; }
+
+        .language-selector { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); background-color: #fff; font-family: 'Poppins', sans-serif; font-size: 0.9rem; }
+
+        .page { padding: 40px 24px; max-width: 1100px; margin: 0 auto; }
+
+        h1, h2, h3, label { display: flex; align-items: center; gap: 10px; color: var(--text-dark); }
+        h1::before { content: '🌿'; }
+        h2::before { content: '🌱'; }
+        h1 { font-size: 2.4rem; font-weight: 700; } h2 { font-size: 1.5rem; } h3 { font-size: 1.2rem; }
+
+        .tts-button { background-color: #E8F5E9; border: none; padding: 0; margin-left: auto; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; font-size: 1rem; line-height: 1; cursor: pointer; opacity: 0.85; transition: all 0.2s; display: inline-flex; justify-content:center; align-items:center; color: var(--primary-green); }
+        .tts-button:hover { opacity: 1; background: var(--primary-gradient); color: white; transform: scale(1.1) rotate(10deg); }
         
-        .page { padding: 40px; max-width: 1000px; margin: 0 auto; }
-        .page h2 { font-size: 2.5rem; color: var(--dark-green); margin-bottom: 20px; border-bottom: 3px solid var(--primary-green); padding-bottom: 10px; }
-        
-        /* --- NEW HOME PAGE STYLES --- */
-        #home-page .hero {
-            text-align: center;
-            padding: 80px 20px;
-            background: linear-gradient(135deg, rgba(232, 245, 233, 0.5), rgba(200, 230, 201, 0.5));
-            border-radius: 20px;
-        }
-        .hero h1 { font-size: 3.5rem; color: var(--dark-green); }
-        .hero p { font-size: 1.2rem; color: #666; margin: 20px 0 40px 0; }
-        
-        .features-section { text-align: center; padding: 80px 20px; }
-        .features-section h2 { border: none; font-size: 2.2rem; margin-bottom: 40px; }
-        .features-container { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
-        .feature-card {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px var(--shadow-color);
+        .voice-input-btn { background-color: #E8F5E9; border: none; padding: 0; width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; font-size: 1rem; line-height: 1; cursor: pointer; transition: all 0.2s; display: inline-flex; justify-content:center; align-items:center; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--primary-green); }
+        .voice-input-btn:hover { background: var(--primary-gradient); color: white; transform: translateY(-50%) scale(1.1); }
+        .input-with-voice { position: relative; }
+        .input-with-voice input, .input-with-voice textarea, .input-with-voice select { padding-right: 50px; }
+        .input-with-voice .voice-input-btn { top: calc(50% + 4px); }
+        .input-with-voice textarea ~ .voice-input-btn { top: 20px; transform: none; }
+
+        .hero { text-align: center; padding: 80px 20px; }
+        .hero h1 { font-size: 3rem; color: var(--text-dark); line-height: 1.2; font-weight: 700; justify-content: center; text-shadow: 2px 2px 10px rgba(0,0,0,0.1); }
+        .hero p { font-size: 1.1rem; color: var(--text-medium); margin: 24px 0 36px 0; max-width: 720px; margin-left: auto; margin-right: auto; }
+
+        .features-section h2 { font-size: 1.8rem; margin-bottom: 32px; justify-content:center; }
+        .features-container { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+        .feature-card { 
+            background: var(--card-bg); backdrop-filter: blur(5px);
+            padding: 24px; border-radius: 18px; width: 280px; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
             border: 1px solid var(--border-color);
-            width: 280px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid var(--accent-gold); 
+            box-shadow: 0 10px 30px var(--shadow-color); 
         }
-        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
-        .feature-card .icon { font-size: 3rem; color: var(--primary-green); }
-        .feature-card h3 { font-size: 1.4rem; color: var(--dark-green); margin: 15px 0 10px 0; }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px var(--shadow-color); }
+        .feature-card .icon { font-size: 2.8rem; }
+        .feature-card h3 { font-size: 1.2rem; color: var(--text-dark); margin: 15px 0 10px 0; justify-content: center; }
+        .feature-card h3::before { content: none; }
+        .feature-card p { color: var(--text-medium); font-size: 0.95rem; }
 
-        /* --- NEW ABOUT PAGE STYLES --- */
-        #about-page .content-section { margin-bottom: 40px; }
-        #about-page .content-section h3 { font-size: 1.8rem; color: var(--dark-green); margin-bottom: 15px; }
+        button { cursor: pointer; border-radius: 12px; border: none; padding: 14px 22px; font-size: 1rem; font-weight: 500; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
+        button.cta { 
+            background: var(--accent-gradient); color: var(--text-dark); 
+            box-shadow: 0 5px 20px rgba(255, 171, 0, 0.3);
+            animation: pulse-cta 2s infinite;
+        }
+        button.cta:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(255, 171, 0, 0.4); animation-play-state: paused; }
+        @keyframes pulse-cta { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .page-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 80vh; padding: 20px; }
+        .selection-box { 
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            padding: 32px; border-radius: 20px; 
+            box-shadow: 0 15px 40px var(--shadow-color); 
+            border: 1px solid var(--border-color); 
+            width: 100%; max-width: 550px; text-align: center; 
+        }
+        .role-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+        .role-buttons button { background: var(--primary-gradient); color: white; box-shadow: 0 5px 20px var(--shadow-color); }
+        .role-buttons button:hover { transform: translateY(-5px); box-shadow: 0 10px 30px var(--shadow-color); }
+
+        section.card { 
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); 
+            padding: 24px; border-radius: 18px; 
+            margin-bottom: 24px; 
+            box-shadow: 0 12px 35px var(--shadow-color); 
+            border-top: 5px solid var(--primary-green); 
+        }
+        .card h2 { color: var(--text-dark); margin-bottom: 16px; font-size: 1.3rem; gap: 12px; }
+
+        label { color: var(--text-dark); display: block; margin-bottom: 8px; font-weight: 500; }
+        input, textarea, select { 
+            width: 100%; padding: 12px; border-radius: 10px; 
+            border: 1px solid var(--border-color); 
+            margin-top: 6px; font-size: 1rem; font-family: 'Poppins', sans-serif; 
+            background-color: #FFFFFF;
+            transition: all 0.3s;
+        }
+        input:focus, textarea:focus, select:focus { 
+            border-color: var(--primary-green); 
+            outline: none; 
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1); 
+            background-color: #F8FFF7;
+        }
+
+        .record-details { border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; margin-top: 16px; background-color: var(--background-light); color: var(--text-dark); }
         
-        button { cursor: pointer; border-radius: 8px; border: none; padding: 12px 24px; font-size: 1rem; font-weight: 500; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
-        button.cta { background: var(--accent-orange); color: white; }
+        .calculated-cost {
+            background-color: #e8f5e9; border: 1px dashed var(--primary-green); padding: 12px; border-radius: 10px;
+            margin-top: 10px; font-weight: 500; color: var(--text-dark);
+        }
+        .calculated-cost .cost-label { font-weight: bold; }
+        .calculated-cost .cost-value { font-size: 1.2rem; color: var(--primary-green); }
 
-        /* --- Rest of the styles are unchanged --- */
-        .page-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; background-color: transparent; padding: 20px; }
-        .selection-box { background: var(--card-bg); padding: 40px; border-radius: 16px; box-shadow: 0 8px 24px var(--shadow-color); border: 1px solid var(--border-color); width: 100%; max-width: 480px; text-align: center; }
-        .role-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .role-buttons button { padding: 20px 15px; background: var(--primary-green); color: white; }
-        #main-app header { background: var(--dark-green); color: white; padding: 20px 40px; text-align: center; }
-        section.card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 25px; border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 12px var(--shadow-color); }
-        .card h2 { color: var(--dark-green); margin-bottom: 15px; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
-        label { display: block; margin-top: 15px; font-weight: 700; color: #555; }
-        input, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 8px; font-size: 1rem; font-family: 'Poppins', sans-serif; background-color: #fcfcfc; }
-        .record-details { border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-top: 20px; background-color: var(--light-beige); }
-        .qr-wrap { width: 220px; height: 220px; margin: 20px auto; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #fff; padding: 10px; box-shadow: 0 2px 8px var(--shadow-color); }
-        .chain-entry { padding: 15px; border-bottom: 1px solid var(--border-color); }
+        .qr-wrap { border-radius: 16px; background: #fff; padding: 10px; box-shadow: 0 5px 20px var(--shadow-color); display:inline-block; }
+        .row { display:flex; gap:16px; margin-top:10px; }
+        .row .col { flex:1; }
+        .small { font-size:0.9rem; color:var(--text-medium); }
+
+        .chain-entry { border-left:3px solid var(--secondary-green); padding:12px 16px; margin-bottom:12px; background-color: #FAFCF9; border-radius: 8px; position: relative; }
+        .chain-entry::before { content: '🚚'; position: absolute; left: -15px; top: 12px; background-color: var(--background-light); padding: 2px; border-radius: 50%; }
+        .chain-entry:first-child::before { content: '🧑‍🌾'; }
+        .chain-entry:last-child::before { content: '🏪'; }
+
+        .notification { position: fixed; top: 20px; right: 20px; padding: 16px 24px; border-radius: 12px; color: white; z-index: 2000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); opacity: 0; transform: translateY(-20px) scale(0.95); transition: opacity 0.3s, transform 0.3s; font-weight: 500; }
+        .notification.success { background: linear-gradient(45deg, #66BB6A, #43A047); }
+        .notification.error { background: linear-gradient(45deg, #EF5350, #E53935); }
+        .notification.show { opacity: 1; transform: translateY(0) scale(1); }
+
+        .voice-status { position: fixed; bottom: 20px; right: 20px; padding: 12px 18px; border-radius: 10px; background-color: var(--primary-green); color: white; z-index: 2000; opacity: 0; transform: translateY(20px); transition: opacity 0.3s, transform 0.3s; }
+        .voice-status.show { opacity: 1; transform: translateY(0); }
+        .voice-status.listening { background-color: var(--error-red); }
+
+        #about-page .content-section ul { list-style: '✅ '; padding-left: 20px; }
+        #about-page .content-section ul li { line-height: 1.9; padding-left: 10px; margin-bottom: 8px; }
+        
+        @media (max-width:720px) {
+            .features-container { gap: 16px; }
+            .feature-card { width: 100%; max-width: 360px; }
+            .row { flex-direction: column; }
+            .navbar { padding: 12px; flex-direction: column; gap: 12px;}
+            .hero h1 { font-size: 2.2rem; }
+            .role-buttons { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    
     <div id="emoji-background"></div>
-
-    <div id="website-section">
-        <nav class="navbar">
-            <a href="#" class="logo" onclick="showPage('home-page')">GREEN CHAIN</a>
-            <div class="nav-links">
-                <a href="#" onclick="showPage('home-page')">Home</a>
-                <a href="#" onclick="showPage('about-page')">About</a>
-                <a href="#" onclick="showPage('contact-page')">Contact</a>
-            </div>
-            <button class="cta" onclick="startApp()">Get Started</button>
-        </nav>
-
-        <div id="home-page" class="page">
-            <div class="hero">
-                <h1>Transparent Food, Trusted Journey.</h1>
-                <p>Bringing clarity to the supply chain. Track your food from the farm to your table with the power of modern technology.</p>
-                <button class="cta" onclick="startApp()" style="padding: 15px 30px; font-size: 1.2rem;">Start Tracking Now</button>
-            </div>
-
-            <div class="features-section">
-                <h2>Why Green Chain?</h2>
-                <div class="features-container">
-                    <div class="feature-card">
-                        <div class="icon">🔗</div>
-                        <h3>End-to-End Traceability</h3>
-                        <p>Follow your food's complete journey. Every step, from planting to purchase, is recorded and verifiable.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="icon">✅</div>
-                        <h3>Guaranteed Transparency</h3>
-                        <p>Access an immutable, shared digital ledger. Once data is recorded, it cannot be altered, ensuring total honesty.</p>
-                    </div>
-                    <div class="feature-card">
-                        <div class="icon">🤝</div>
-                        <h3>Build Consumer Trust</h3>
-                        <p>Empower your customers with the ability to instantly verify the authenticity and origin of their products.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="about-page" class="page" style="display: none;">
-            <h2>About Green Chain</h2>
-            <div class="content-section">
-                <h3>Our Mission</h3>
-                <p>Our mission is to bring unparalleled transparency to the food supply chain. In a world where consumers increasingly care about the origin and journey of their food, our platform provides a simple yet powerful solution to bridge the information gap between producer and consumer.</p>
-            </div>
-            <div class="content-section">
-                <h3>The Technology</h3>
-                <p>Green Chain is built on the concept of a blockchain—a decentralized, immutable digital ledger. While this project is a simulation, it demonstrates the core principles: each transaction (from the farmer harvesting, to the stakeholder adding a margin) is a "block" of data. Each new block is cryptographically linked to the previous one, creating a secure "chain" of information that is incredibly difficult to tamper with. This ensures that the history of any product is both transparent and trustworthy.</p>
-            </div>
-             <div class="content-section">
-                <h3>Benefits for Everyone</h3>
-                <p><strong>For Farmers:</strong> Gain fair recognition for your products and practices. Create a permanent, verifiable record of your hard work.</p>
-                <p><strong>For Businesses:</strong> Enhance your brand's reputation with proven transparency. Easily manage and verify your supply chain, reducing fraud and error.</p>
-                <p><strong>For Consumers:</strong> Make informed decisions with confidence. Scan a simple QR code to know where your food comes from, ensuring it's safe, authentic, and ethically sourced.</p>
-            </div>
-        </div>
-
-        <div id="contact-page" class="page" style="display: none;">
-             <h2>Contact Us</h2>
-            <div class="contact-info">
-                <p>You can reach out via the following methods:</p>
-                <p><strong>📞 Phone:</strong> +91 7483631905</p>
-                <p><strong>✉️ Email:</strong> <a href="mailto:suryaprakash.s0629@gmail.com">suryaprakash.s0629@gmail.com</a></p>
-            </div>
-            <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border-color);">
-            <h3>Or Send a Message</h3>
-            <form onsubmit="event.preventDefault(); alert('Message sent (demo)!');">
-                <label for="contact-name">Name</label>
-                <input type="text" id="contact-name" placeholder="Your Name">
-                <label for="contact-email">Email</label>
-                <input type="email" id="contact-email" placeholder="Your Email">
-                <label for="contact-message">Message</label>
-                <textarea id="contact-message" rows="5" placeholder="Your message here..."></textarea>
-                <button type="submit" class="cta" style="margin-top: 20px;">Send Message</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="role-selection-page" class="page-container" style="display: none;">
-        <div class="selection-box">
-            <h2>Select Your Role</h2>
-            <div class="role-buttons">
-                <button onclick="selectRole('farmer')">🧑‍🌾 Farmer</button>
-                <button onclick="selectRole('stakeholder')">🚚 Stakeholder</button>
-                <button onclick="selectRole('shopkeeper')">🏪 Shopkeeper</button>
-                <button onclick="selectRole('customer')">🛒 Customer</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="login-page" class="page-container" style="display: none;">
-        <div class="selection-box login-box">
-            <h2 id="login-title">Sign In</h2>
-            <form onsubmit="return handleLogin(event)">
-                <input type="email" id="email" placeholder="Enter Email" required>
-                <input type="password" id="password" placeholder="Enter Password" required>
-                <button type="submit" class="cta" style="width: 100%; margin-top: 10px;">Login</button>
-            </form>
-        </div>
-    </div>
+    <div id="notification-area"></div>
+    <div id="voice-status" class="voice-status">Voice input: Ready</div>
     
-    <div id="main-app" style="display: none;">
-        <header><h1>GREEN CHAIN DASHBOARD</h1></header>
-        <div id="agritrace-demo">
-            <main>
-                <button class="logout-btn" onclick="logout()">🚪 Logout & Return to Home</button>
-                <section id="farmer" class="card"></section>
-                <section id="stakeholder" class="card"></section>
-                <section id="shopkeeper" class="card"></section>
-                <section id="customer" class="card"></section>
-            </main>
-        </div>
-    </div>
-    
+    <div id="website-section"></div>
+    <div id="price-trend-page" class="page" style="display: none;"></div>
+
+    <div id="role-selection-page" class="page-container" style="display: none;"></div>
+    <div id="stakeholder-category-selection-page" class="page-container" style="display: none;"></div>
+    <div id="login-page" class="page-container" style="display: none;"></div>
+    <div id="main-app" style="display: none;"></div>
+
     <script>
-        // --- Page Navigation and Role Management ---
-        const websiteSection = document.getElementById('website-section');
-        const roleSelectionPage = document.getElementById('role-selection-page');
-        const loginPage = document.getElementById('login-page');
-        const mainApp = document.getElementById('main-app');
-        let selectedRole = '';
+        // --- CROP MARKET DATA ---
+        const cropMarketData = [
+            { name: "Wheat", price: 22.75 }, { name: "Paddy (Rice)", price: 20.40 }, { name: "Maize", price: 19.50 }, { name: "Bajra", price: 23.50 }, { name: "Jowar", price: 29.50 }, { name: "Ragi", price: 35.78 }, { name: "Barley", price: 29.60 }, { name: "Gram (Chana)", price: 52.30 }, { name: "Lentil (Masur)", price: 60.00 }, { name: "Pigeon Pea (Arhar/Tur)", price: 110.00 }, { name: "Moong", price: 77.55 }, { name: "Urad", price: 85.00 }, { name: "Groundnut", price: 58.50 }, { name: "Mustard", price: 50.50 }, { name: "Soybean", price: 43.00 }, { name: "Sunflower", price: 64.00 }, { name: "Sugarcane", price: 3.50 }, { name: "Cotton", price: 66.20 }, { name: "Jute", price: 47.50 }, { name: "Potato", price: 20.00 }, { name: "Onion", price: 25.00 }, { name: "Tomato", price: 40.00 }, { name: "Brinjal", price: 30.00 }, { name: "Cauliflower", price: 28.00 }, { name: "Cabbage", price: 15.00 }, { name: "Okra (Lady's Finger)", price: 35.00 }, { name: "Peas", price: 45.00 }, { name: "Carrot", price: 32.00 }, { name: "Radish", price: 22.00 }, { name: "Spinach", price: 18.00 }, { name: "Ginger", price: 120.00 }, { name: "Garlic", price: 150.00 }, { name: "Chilli", price: 80.00 }, { name: "Turmeric", price: 75.00 }, { name: "Coriander", price: 60.00 }, { name: "Apple", price: 130.00 }, { name: "Banana", price: 30.00 }, { name: "Mango", price: 80.00 }, { name: "Orange", price: 60.00 }, { name: "Grapes", price: 70.00 }, { name: "Guava", price: 50.00 }, { name: "Pineapple", price: 45.00 }, { name: "Papaya", price: 25.00 }, { name: "Pomegranate", price: 140.00 }, { name: "Watermelon", price: 15.00 }, { name: "Tea", price: 250.00 }, { name: "Coffee", price: 220.00 }, { name: "Rubber", price: 170.00 }, { name: "Coconut", price: 28.00 }, { name: "Arecanut", price: 350.00 }
+        ];
+        
+        // --- CROP PRICE TREND DATA (EXPANDED TO 50 CROPS) ---
+        const masterCropData = [
+            { nameKey: 'paddy', price: 2183, change: 12, unit: 'quintal' }, { nameKey: 'wheat', price: 2275, change: -10, unit: 'quintal' }, { nameKey: 'maize', price: 2090, change: 25, unit: 'quintal' }, { nameKey: 'gram', price: 5440, change: -40, unit: 'quintal' }, { nameKey: 'mustard', price: 5650, change: 50, unit: 'quintal' }, { nameKey: 'sugarcane', price: 340, change: 5, unit: 'quintal' }, { nameKey: 'cotton', price: 6620, change: -30, unit: 'quintal' }, { nameKey: 'soybean', price: 4600, change: 15, unit: 'quintal' }, { nameKey: 'tur', price: 7000, change: 150, unit: 'quintal' }, { nameKey: 'moong', price: 8558, change: -50, unit: 'quintal' }, { nameKey: 'urad', price: 6950, change: 100, unit: 'quintal' }, { nameKey: 'groundnut', price: 6377, change: 25, unit: 'quintal' }, { nameKey: 'jowar', price: 3180, change: 30, unit: 'quintal' }, { nameKey: 'bajra', price: 2500, change: -15, unit: 'quintal' }, { nameKey: 'ragi', price: 3846, change: 20, unit: 'quintal' }, { nameKey: 'sunflower', price: 6760, change: -40, unit: 'quintal' }, { nameKey: 'jute', price: 5050, change: 25, unit: 'quintal' }, { nameKey: 'lentil', price: 6025, change: 75, unit: 'quintal' }, { nameKey: 'barley', price: 1735, change: -5, unit: 'quintal' }, { nameKey: 'safflower', price: 5800, change: 50, unit: 'quintal' }, { nameKey: 'potato', price: 1800, change: -25, unit: 'quintal' }, { nameKey: 'onion', price: 2500, change: 150, unit: 'quintal' }, { nameKey: 'tomato', price: 2200, change: 200, unit: 'quintal' }, { nameKey: 'ginger', price: 9500, change: -100, unit: 'quintal' }, { nameKey: 'garlic', price: 12000, change: 500, unit: 'quintal' }, { nameKey: 'chilli', price: 25000, change: -200, unit: 'quintal' }, { nameKey: 'turmeric', price: 8500, change: 150, unit: 'quintal' }, { nameKey: 'cumin', price: 32000, change: -500, unit: 'quintal' }, { nameKey: 'coriander', price: 7500, change: 100, unit: 'quintal' }, { nameKey: 'apple', price: 8000, change: 250, unit: 'quintal' }, { nameKey: 'banana', price: 1500, change: -50, unit: 'quintal' }, { nameKey: 'orange', price: 4500, change: 100, unit: 'quintal' }, { nameKey: 'grapes', price: 5500, change: 200, unit: 'quintal' }, { nameKey: 'pomegranate', price: 11000, change: -300, unit: 'quintal' }, { nameKey: 'guava', price: 3500, change: 50, unit: 'quintal' }, { nameKey: 'brinjal', price: 1600, change: -20, unit: 'quintal' }, { nameKey: 'cabbage', price: 1200, change: 30, unit: 'quintal' }, { nameKey: 'cauliflower', price: 1800, change: 40, unit: 'quintal' }, { nameKey: 'okra', price: 2800, change: -60, unit: 'quintal' }, { nameKey: 'peas', price: 3200, change: 100, unit: 'quintal' }, { nameKey: 'capsicum', price: 4000, change: 150, unit: 'quintal' }, { nameKey: 'carrot', price: 1500, change: -25, unit: 'quintal' }, { nameKey: 'radish', price: 1000, change: 10, unit: 'quintal' }, { nameKey: 'lemon', price: 4500, change: -100, unit: 'quintal' }, { nameKey: 'castor', price: 6200, change: 50, unit: 'quintal' }, { nameKey: 'sesamum', price: 8635, change: -35, unit: 'quintal' }, { nameKey: 'linseed', price: 5500, change: 20, unit: 'quintal' }, { nameKey: 'copra', price: 9960, change: -40, unit: 'quintal' }, { nameKey: 'tobacco', price: 7500, change: 100, unit: 'quintal' }, { nameKey: 'nigerseed', price: 7200, change: 25, unit: 'quintal' }
+        ];
 
-        function showPage(pageId) {
-            document.querySelectorAll('#website-section .page').forEach(page => page.style.display = 'none');
-            document.getElementById(pageId).style.display = 'block';
+        // --- NEW: CROP NAME TRANSLATIONS ---
+        const cropTranslations = {
+            'en-US': { paddy: 'Paddy (Dhan)', wheat: 'Wheat (Gehun)', maize: 'Maize (Makka)', gram: 'Gram (Chana)', mustard: 'Mustard (Sarson)', sugarcane: 'Sugarcane (Ganna)', cotton: 'Cotton (Kapas)', soybean: 'Soybean', tur: 'Tur (Arhar)', moong: 'Moong (Green Gram)', urad: 'Urad (Black Gram)', groundnut: 'Groundnut (Moongphali)', jowar: 'Jowar (Sorghum)', bajra: 'Bajra (Pearl Millet)', ragi: 'Ragi (Finger Millet)', sunflower: 'Sunflower Seed', jute: 'Jute', lentil: 'Masoor (Lentil)', barley: 'Barley (Jau)', safflower: 'Safflower (Kardi)', potato: 'Potato', onion: 'Onion', tomato: 'Tomato', ginger: 'Ginger', garlic: 'Garlic', chilli: 'Chilli (Dry)', turmeric: 'Turmeric', cumin: 'Cumin (Jeera)', coriander: 'Coriander (Dhaniya)', apple: 'Apple', banana: 'Banana', orange: 'Orange', grapes: 'Grapes', pomegranate: 'Pomegranate', guava: 'Guava', brinjal: 'Brinjal', cabbage: 'Cabbage', cauliflower: 'Cauliflower', okra: 'Okra (Lady Finger)', peas: 'Peas', capsicum: 'Capsicum', carrot: 'Carrot', radish: 'Radish', lemon: 'Lemon', castor: 'Castor Seed', sesamum: 'Sesamum (Til)', linseed: 'Linseed', copra: 'Copra', tobacco: 'Tobacco', nigerseed: 'Niger Seed' },
+            'hi-IN': { paddy: 'धान', wheat: 'गेहूँ', maize: 'मक्का', gram: 'चना', mustard: 'सरसों', sugarcane: 'गन्ना', cotton: 'कपास', soybean: 'सोयाबीन', tur: 'अरहर (तूर)', moong: 'मूंग', urad: 'उड़द', groundnut: 'मूंगफली', jowar: 'ज्वार', bajra: 'बाजरा', ragi: 'रागी', sunflower: 'सूरजमुखी', jute: 'जूट', lentil: 'मसूर', barley: 'जौ', safflower: 'कुसुम', potato: 'आलू', onion: 'प्याज', tomato: 'टमाटर', ginger: 'अदरक', garlic: 'लहसुन', chilli: 'सूखी मिर्च', turmeric: 'हल्दी', cumin: 'जीरा', coriander: 'धनिया', apple: 'सेब', banana: 'केला', orange: 'संतरा', grapes: 'अंगूर', pomegranate: 'अनार', guava: 'अमरूद', brinjal: 'बैंगन', cabbage: 'पत्तागोभी', cauliflower: 'फूलगोभी', okra: 'भिंडी', peas: 'मटर', capsicum: 'शिमला मिर्च', carrot: 'गाजर', radish: 'मूली', lemon: 'नींबू', castor: 'अरंडी', sesamum: 'तिल', linseed: 'अलसी', copra: 'खोपरा', tobacco: 'तंबाकू', nigerseed: 'रामतिल' },
+            'kn-IN': { paddy: 'ಭತ್ತ', wheat: 'ಗೋಧಿ', maize: 'ಮೆಕ್ಕೆಜೋಳ', gram: 'ಕಡಲೆ', mustard: 'ಸಾಸಿವೆ', sugarcane: 'ಕಬ್ಬು', cotton: 'ಹತ್ತಿ', soybean: 'ಸೋಯಾಬೀನ್', tur: 'ತೊಗರಿ', moong: 'ಹೆಸರು ಕಾಳು', urad: 'ಉದ್ದಿನ ಬೇಳೆ', groundnut: 'ಕಡಲೆಕಾಯಿ', jowar: 'ಜೋಳ', bajra: 'ಸಜ್ಜೆ', ragi: 'ರಾಗಿ', sunflower: 'ಸೂರ್ಯಕಾಂತಿ', jute: 'ಸೆಣಬು', lentil: 'ಮಸೂರ್ ಬೇಳೆ', barley: 'ಬಾರ್ಲಿ', safflower: 'ಕುಸುಬೆ', potato: 'ಆಲೂಗಡ್ಡೆ', onion: 'ಈರುಳ್ಳಿ', tomato: 'ಟೊಮೇಟೊ', ginger: 'ಶುಂಠಿ', garlic: 'ಬೆಳ್ಳುಳ್ಳಿ', chilli: 'ಒಣ ಮೆಣಸಿನಕಾಯಿ', turmeric: 'ಅರಿಶಿನ', cumin: 'ಜೀರಿಗೆ', coriander: 'ಕೊತ್ತಂಬರಿ', apple: 'ಸೇಬು', banana: 'ಬಾಳೆಹಣ್ಣು', orange: 'ಕಿತ್ತಳೆ', grapes: 'ದ್ರಾಕ್ಷಿ', pomegranate: 'ದಾಳಿಂಬೆ', guava: 'ಸೀಬೆಹಣ್ಣು', brinjal: 'ಬದನೆಕಾಯಿ', cabbage: 'ಎಲೆಕೋಸು', cauliflower: 'ಹೂಕೋಸು', okra: 'ಬೆಂಡೆಕಾಯಿ', peas: 'ಬಟಾಣಿ', capsicum: 'ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ', carrot: 'ಕ್ಯಾರೆಟ್', radish: 'ಮೂಲಂಗಿ', lemon: 'ನಿಂಬೆ', castor: 'ಹರಳೆಣ್ಣೆ ಬೀಜ', sesamum: 'ಎಳ್ಳು', linseed: 'ಅಗಸೆ', copra: 'ಕೊಬ್ಬರಿ', tobacco: 'ತಂಬಾಕು', nigerseed: 'ಹುಚ್ಚೆಳ್ಳು' }
+        };
+
+        // --- TRANSLATION DATA ---
+        const translations = {
+            'en-US': { 
+                price_trend: 'Price Trend', live_price_trend_title: 'Live Crop Price Trends (India)',
+                home: 'Home', about: 'About', contact: 'Contact', get_started: 'Get Started', home_hero_title: 'Transparent Food, Trusted Journey.', home_hero_subtitle: 'Bringing clarity to the supply chain. Track your food from the farm to your table.', start_tracking_now: 'Start Tracking Now', why_green_chain: 'Why Green Chain?', feature1_title: 'Traceability', feature1_desc: "Follow your food's complete journey, recorded and verifiable at every step.", feature2_title: 'Transparency', feature2_desc: 'Access an immutable digital ledger that ensures total honesty and prevents fraud.', feature3_title: 'Trust', feature3_desc: 'Empower customers to instantly verify the authenticity of their products.', about_title_short: "Your Food's Honest Journey, Revealed! ✨", about_intro_q: "Ever wonder where your food really comes from? 🤔 We did too!", about_intro_p: "GREEN CHAIN swaps mystery for clarity. We track your food's entire journey—from the farm 🧑‍🌾 to your fork 🍽️—on a secure digital chain. Our mission is to bring **Trust** and **Transparency** back to your table.", how_it_works_title: "How It Works in 3 Simple Steps:", step1_farmer_creates: "A unique digital record (and QR code!) is born with every harvest.", step2_stakeholders_update: "Every step in warehousing 🧊 and logistics 🚚 is added to the story.", step3_you_scan_see: "Use your phone to instantly view the full, verified journey!", win_for_everyone_title: "A Win for Everyone! 🎉", win_for_you: "For You: Shop with 100% confidence in your food's quality and origin.", win_for_farmers: "For Farmers: Get the recognition you deserve for your hard work.", win_for_businesses: "For Businesses: Build a brand that customers truly trust.", contact_title: 'Contact Us', contact_reach_out: 'Feel free to reach out to us directly or send a message below:', phone_label: 'Phone', email_label: 'Email', or_send_message: 'Or Send Us a Message', name: 'Name', message: 'Message', send_message: 'Send Message', select_your_role: 'Select Your Role', farmer_role: '🧑‍🌾 Farmer', stakeholder_role: '🚚 Stakeholder', shopkeeper_role: '🏪 Shopkeeper', customer_role: '🛒 Customer', sign_in: 'Sign In', login: 'Login', logout: '🚪 Logout', farmer_dashboard_title: 'Farmer — Submit Crop Details', farmer_name: 'Farmer Name', farm_location: 'Farm Location', crop_name: 'Crop Name', variety: 'Variety', crop_grade: 'Crop Grade (A/B/C)', quantity_kg: 'Quantity (kg)', harvest_date: 'Harvest Date', expected_price: 'Expected Price (₹/kg)', submit_and_generate_qr: 'Submit & Generate QR', record_created_successfully: 'Record Created!', record_id: 'Record ID', download_qr: '📥 Download QR', select_stakeholder_category: 'Select Stakeholder Category', warehouse_role: '🧊 Cold Storage & Warehousing', logistics_role: '🚚 Logistics', warehouse_dashboard_title: 'Warehouse — Log Storage', warehouse_name: 'Warehouse Name/ID', date_in: 'Date In', date_out: 'Date Out', storage_fees: 'Storage Fees (₹)', storage_temp: 'Storage Temperature Log (°C)', logistics_dashboard_title: 'Logistics — Update Transport', transport_vehicle_id: 'Transport Vehicle ID', vehicle_number: 'Vehicle Number', driver_name: 'Driver Name', shopkeeper_dashboard_title: 'Shopkeeper — Log Purchase', stock_received: 'Stock Received (kg)', purchase_price: 'Selling Price (₹/kg)', spoilage_wastage: 'Spoilage/Wastage (kg)', add_purchase_to_chain: '🔗 Add to Chain', customer_dashboard_title: 'Customer — View Journey', view_record: '🔍 View Record', initial_record_details: 'Initial Details:', complete_journey: 'Journey Timeline:', fetch_record: '🔍 Fetch Record', fetched_record_details: 'Fetched Record Details:', update_record: '🔗 Update Record', enter_record_id: 'Enter Record ID', error_login_failed: 'Login failed. Check ID and password.', error_role_mismatch: 'Role mismatch. Please log in with a correct account for the selected role.', error_record_not_found: 'Record not found', error_generic: 'An error occurred', success_login: 'Login successful', success_record_created: 'Record created successfully', success_record_updated: 'Record updated successfully', success_purchase_added: 'Purchase added successfully', message_sent: 'Message sent (demo)!', voice_ready: 'Voice input: Ready', voice_listening: 'Listening...', voice_not_supported: 'Voice input not supported', voice_no_speech: 'No speech was detected', voice_error: 'Error occurred in speech recognition', price_adjusted_notification: 'Price out of range. Adjusted to be between ₹{min} and ₹{max}.',
+                // New Fertilizer Translations
+                fertilizer_used: 'Fertilizer Used', fertilizer_organic: 'Organic Fertilizers', fertilizer_inorganic: 'Inorganic Fertilizers', fertilizer_straight: 'Straight Fertilizers', fertilizer_multi_nutrient: 'Multi-Nutrient Fertilizers', fertilizer_solid: 'Solid Fertilizers', fertilizer_liquid: 'Liquid Fertilizers'
+            },
+            'hi-IN': {
+                price_trend: 'मूल्य ट्रेंड', live_price_trend_title: 'लाइव फसल मूल्य ट्रेंड (भारत)',
+                home: 'होम', about: 'हमारे बारे में', contact: 'संपर्क', get_started: 'शुरू करें', home_hero_title: 'पारदर्शी भोजन, विश्वसनीय यात्रा।', home_hero_subtitle: 'आपूर्ति श्रृंखला में स्पष्टता लाना। खेत से अपनी मेज तक अपने भोजन को ट्रैक करें।', start_tracking_now: 'अब ट्रैकिंग शुरू करें', why_green_chain: 'ग्रीन चेन क्यों?', feature1_title: 'ट्रैसेबिलिटी', feature1_desc: 'अपने भोजन की पूरी यात्रा का पालन करें, हर कदम रिकॉर्ड और सत्यापन योग्य है।', feature2_title: 'पारदर्शिता', feature2_desc: 'एक अपरिवर्तनीय डिजिटल लेजर तक पहुंचें जो पूरी ईमानदारी सुनिश्चित करता है।', feature3_title: 'विश्वास', feature3_desc: 'ग्राहकों को अपने उत्पादों की प्रामाणिकता को तुरंत सत्यापित करने की क्षमता प्रदान करें।', about_title_short: "आपके भोजन की ईमानदार यात्रा, प्रकट! ✨", about_intro_q: "कभी सोचा है कि आपका भोजन वास्तव में कहाँ से आता है? 🤔 हमने भी सोचा!", about_intro_p: "ग्रीन चेन रहस्य को स्पष्टता में बदल देता है। हम आपके भोजन की पूरी यात्रा को—खेत 🧑‍🌾 से लेकर आपकी थाली 🍽️ तक—एक सुरक्षित डिजिटल श्रृंखला पर ट्रैक करते हैं। हमारा मिशन आपकी मेज पर **विश्वास** और **पारदर्शिता** वापस लाना है।", how_it_works_title: "यह 3 आसान चरणों में कैसे काम करता है:", step1_farmer_creates: "हर फसल के साथ एक अद्वितीय डिजिटल रिकॉर्ड (और क्यूआर कोड!) का जन्म होता है।", step2_stakeholders_update: "भंडारण 🧊 और लॉजिस्टिक्स 🚚 में हर कदम कहानी में जुड़ जाता है।", step3_you_scan_see: "अपने फोन का उपयोग करके पूरी, सत्यापित यात्रा तुरंत देखें!", win_for_everyone_title: "सभी के लिए जीत! 🎉", win_for_you: "आपके लिए: अपने भोजन की गुणवत्ता और उत्पत्ति में 100% विश्वास के साथ खरीदारी करें।", win_for_farmers: "किसानों के लिए: आपकी कड़ी मेहनत के लिए आपको पहचान मिले।", win_for_businesses: "व्यवसायों के लिए: एक ऐसा ब्रांड बनाएं जिस पर ग्राहक वास्तव में भरोसा करते हों।", contact_title: 'हमसे संपर्क करें', contact_reach_out: 'हमसे सीधे संपर्क करने के लिए स्वतंत्र महसूस करें या नीचे एक संदेश भेजें:', phone_label: 'फ़ोन', email_label: 'ईमेल', or_send_message: 'या हमें एक संदेश भेजें', name: 'नाम', message: 'संदेश', send_message: 'संदेश भेजें', select_your_role: 'अपनी भूमिका चुनें', farmer_role: '🧑‍🌾 किसान', stakeholder_role: '🚚 हितधारक', shopkeeper_role: '🏪 दुकानदार', customer_role: '🛒 ग्राहक', sign_in: 'साइन इन करें', login: 'लॉग इन करें', logout: '🚪 लॉग आउट', farmer_dashboard_title: 'किसान — फसल विवरण जमा करें', farmer_name: 'किसान का नाम', farm_location: 'खेत का स्थान', crop_name: 'फसल का नाम', variety: 'किस्म', crop_grade: 'फसल ग्रेड (ए/बी/सी)', quantity_kg: 'मात्रा (किग्रा)', harvest_date: 'कटाई की तारीख', expected_price: 'अपेक्षित मूल्य (₹/किग्रा)', submit_and_generate_qr: 'जमा करें और QR उत्पन्न करें', record_created_successfully: 'रिकॉर्ड बनाया गया!', record_id: 'रिकॉर्ड आईडी', download_qr: '📥 क्यूआर डाउनलोड करें', select_stakeholder_category: 'हितधारक श्रेणी चुनें', warehouse_role: '🧊 कोल्ड स्टोरेज और वेयरहाउसिंग', logistics_role: '🚚 लॉजिस्टिक्स', warehouse_dashboard_title: 'वेयरहाउस — भंडारण लॉग करें', warehouse_name: 'वेयरहाउस का नाम/आईडी', date_in: 'आने की तारीख', date_out: 'जाने की तारीख', storage_fees: 'भंडारण शुल्क (₹)', storage_temp: 'भंडारण तापमान लॉग (°C)', logistics_dashboard_title: 'लॉजिस्टिक्स — परिवहन अपडेट करें', transport_vehicle_id: 'परिवहन वाहन आईडी', vehicle_number: 'वाहन संख्या', driver_name: 'ड्राइवर का नाम', shopkeeper_dashboard_title: 'दुकानदार — खरीद लॉग करें', stock_received: 'प्राप्त स्टॉक (किग्रा)', purchase_price: 'बिक्री मूल्य (₹/किग्रा)', spoilage_wastage: 'खराबी/बर्बादी (किग्रा)', add_purchase_to_chain: '🔗 चेन में जोड़ें', customer_dashboard_title: 'ग्राहक — पूरी यात्रा देखें', view_record: '🔍 रिकॉर्ड देखें', initial_record_details: 'प्रारंभिक विवरण:', complete_journey: 'यात्रा की समयरेखा:', fetch_record: '🔍 रिकॉर्ड प्राप्त करें', fetched_record_details: 'प्राप्त रिकॉर्ड विवरण:', update_record: '🔗 रिकॉर्ड अपडेट करें', enter_record_id: 'रिकॉर्ड आईडी दर्ज करें', error_login_failed: 'लॉगिन विफल। आईडी और पासवर्ड जांचें।', error_role_mismatch: 'भूमिका मेल नहीं खाती। कृपया चयनित भूमिका के लिए सही खाते से लॉगिन करें।', error_record_not_found: 'रिकॉर्ड नहीं मिला', error_generic: 'एक त्रुटि हुई', success_login: 'लॉगिन सफल', success_record_created: 'रिकॉर्ड सफलतापूर्वक बनाया गया', success_record_updated: 'रिकॉर्ड सफलतापूर्वक अपडेट किया गया', success_purchase_added: 'खरीद सफलतापूर्वक जोड़ी गई', message_sent: 'संदेश भेजा गया (डेमो)!', voice_ready: 'वॉयस इनपुट: तैयार', voice_listening: 'सुन रहा हूँ...', voice_not_supported: 'वॉयस इनपुट समर्थित नहीं', voice_no_speech: 'कोई भाषण का पता नहीं चला', voice_error: 'स्पीच रिकग्निशन में त्रुटि हुई', price_adjusted_notification: 'कीमत सीमा से बाहर है। ₹{min} और ₹{max} के बीच समायोजित किया गया।',
+                // New Fertilizer Translations
+                fertilizer_used: 'उपयोग किया गया उर्वरक', fertilizer_organic: 'जैविक उर्वरक', fertilizer_inorganic: 'अकार्बनिक उर्वरक', fertilizer_straight: 'सीधे उर्वरक', fertilizer_multi_nutrient: 'बहु-पोषक उर्वरक', fertilizer_solid: 'ठोस उर्वरक', fertilizer_liquid: 'तरल उर्वरक'
+            },
+            'kn-IN': {
+                price_trend: 'ಬೆಲೆ ಟ್ರೆಂಡ್', live_price_trend_title: 'ಲೈವ್ ಬೆಳೆ ಬೆಲೆ ಟ್ರೆಂಡ್‌ಗಳು (ಭಾರತ)',
+                home: 'ಮುಖಪುಟ', about: 'ನಮ್ಮ ಬಗ್ಗೆ', contact: 'ಸಂಪರ್ಕಿಸಿ', get_started: 'ಪ್ರಾರಂಭಿಸಿ', home_hero_title: 'ಪಾರದರ್ಶಕ ಆಹಾರ, ವಿಶ್ವಾಸಾರ್ಹ ಪ್ರಯಾಣ.', home_hero_subtitle: 'ಸರಬರಾಜು ಸರಪಳಿಗೆ ಸ್ಪಷ್ಟತೆಯನ್ನು ತರುವುದು. ನಿಮ್ಮ ಆಹಾರವನ್ನು ಜಮೀನಿನಿಂದ ನಿಮ್ಮ ಮೇಜಿನವರೆಗೆ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.', start_tracking_now: 'ಈಗ ಟ್ರ್ಯಾಕಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ', why_green_chain: 'ಏಕೆ ಗ್ರೀನ್ ಚೈನ್?', feature1_title: 'ಪತ್ತೆಹಚ್ಚುವಿಕೆ', feature1_desc: 'ನಿಮ್ಮ ಆಹಾರದ ಸಂಪೂರ್ಣ ಪ್ರಯಾಣವನ್ನು ಅನುಸರಿಸಿ, ಪ್ರತಿಯೊಂದು ಹಂತವನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ.', feature2_title: 'ಪಾರದರ್ಶಕತೆ', feature2_desc: 'ಸಂಪೂರ್ಣ ಪ್ರಾಮಾಣಿಕತೆಯನ್ನು ಖಚಿತಪಡಿಸುವ ಬದಲಾಯಿಸಲಾಗದ ಡಿಜಿಟಲ್ ಲೆಡ್ಜರ್ ಅನ್ನು ಪ್ರವೇಶಿಸಿ.', feature3_title: 'ವಿಶ್ವಾಸ', feature3_desc: 'ಗ್ರಾಹಕರಿಗೆ ತಮ್ಮ ಉತ್ಪನ್ನಗಳ ದೃಢೀಕರಣವನ್ನು ತಕ್ಷಣವೇ ಪರಿಶೀಲಿಸುವ ಸಾಮರ್ಥ್ಯವನ್ನು ನೀಡಿ.', about_title_short: "ನಿಮ್ಮ ಆಹಾರದ ಪ್ರಾಮಾಣಿಕ ಪ್ರಯಾಣ, ಬಹಿರಂಗ! ✨", about_intro_q: "ನಿಮ್ಮ ಆಹಾರ ನಿಜವಾಗಿಯೂ ಎಲ್ಲಿಂದ ಬರುತ್ತದೆ ಎಂದು ಎಂದಾದರೂ ಯೋಚಿಸಿದ್ದೀರಾ? 🤔 ನಾವು ಸಹ ಯೋಚಿಸಿದ್ದೇವೆ!", about_intro_p: "ಗ್ರೀನ್ ಚೈನ್ ರಹಸ್ಯವನ್ನು ಸ್ಪಷ್ಟತೆಗಾಗಿ ಬದಲಾಯಿಸುತ್ತದೆ. ನಾವು ನಿಮ್ಮ ಆಹಾರದ ಸಂಪೂರ್ಣ ಪ್ರಯಾಣವನ್ನು—ಜಮೀನಿನಿಂದ 🧑‍🌾 ನಿಮ್ಮ ಫೋರ್ಕ್‌ವರೆಗೆ 🍽️—ಒಂದು ಸುರಕ್ಷಿತ ಡಿಜಿಟಲ್ ಸರಪಳಿಯಲ್ಲಿ ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತೇವೆ. ನಿಮ್ಮ ಮೇಜಿಗೆ **ವಿಶ್ವಾಸ** ಮತ್ತು **ಪಾರದರ್ಶಕತೆ**ಯನ್ನು ಮರಳಿ ತರುವುದು ನಮ್ಮ ಉದ್ದೇಶವಾಗಿದೆ.", how_it_works_title: "ಇದು 3 ಸರಳ ಹಂತಗಳಲ್ಲಿ ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ:", step1_farmer_creates: "ಪ್ರತಿ ಕೊಯ್ಲಿನೊಂದಿಗೆ ಒಂದು ಅನನ್ಯ ಡಿಜಿಟಲ್ ದಾಖಲೆ (ಮತ್ತು QR ಕೋಡ್!) ಹುಟ್ಟುತ್ತದೆ.", step2_stakeholders_update: "ಗೋದಾಮು 🧊 ಮತ್ತು ಲಾಜಿಸ್ಟಿಕ್ಸ್ 🚚 ನಲ್ಲಿನ ಪ್ರತಿ ಹಂತವನ್ನು ಕಥೆಗೆ ಸೇರಿಸಲಾಗುತ್ತದೆ.", step3_you_scan_see: "ನಿಮ್ಮ ಫೋನ್ ಬಳಸಿ ಸಂಪೂರ್ಣ, ಪರಿಶೀಲಿಸಿದ ಪ್ರಯಾಣವನ್ನು ತಕ್ಷಣವೇ ವೀಕ್ಷಿಸಿ!", win_for_everyone_title: "ಎಲ್ಲರಿಗೂ ಗೆಲುವು! 🎉", win_for_you: "ನಿಮಗಾಗಿ: ನಿಮ್ಮ ಆಹಾರದ ಗುಣಮಟ್ಟ ಮತ್ತು ಮೂಲದ ಬಗ್ಗೆ 100% ವಿಶ್ವಾಸದಿಂದ ಖರೀದಿಸಿ.", win_for_farmers: "ರೈತರಿಗಾಗಿ: ನಿಮ್ಮ ಶ್ರಮಕ್ಕೆ ಅರ್ಹವಾದ ಮನ್ನಣೆಯನ್ನು ಪಡೆಯಿರಿ.", win_for_businesses: "ವ್ಯಾಪಾರಕ್ಕಾಗಿ: ಗ್ರಾಹಕರು ನಿಜವಾಗಿಯೂ ನಂಬುವ ಬ್ರ್ಯಾಂಡ್ ಅನ್ನು ನಿರ್ಮಿಸಿ.", contact_title: 'ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ', contact_reach_out: 'ನಮ್ಮನ್ನು ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸಲು ಅಥವಾ ಕೆಳಗೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಹಿಂಜರಿಯಬೇಡಿ:', phone_label: 'ಫೋನ್', email_label: 'ಇಮೇಲ್', or_send_message: 'ಅಥವಾ ನಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ', name: 'ಹೆಸರು', message: 'ಸಂದೇಶ', send_message: 'ಸಂದೇಶ ಕಳುಹಿಸಿ', select_your_role: 'ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ', farmer_role: '🧑‍🌾 ರೈತ', stakeholder_role: '🚚 ಮಧ್ಯವರ್ತಿ', shopkeeper_role: '🏪 ಅಂಗಡಿಯವ', customer_role: '🛒 ಗ್ರಾಹಕ', sign_in: 'ಸೈನ್ ಇನ್ ಮಾಡಿ', login: 'ಲಾಗಿನ್', logout: '🚪 ಲಾಗೌಟ್', farmer_dashboard_title: 'ರೈತರು — ಬೆಳೆ ವಿವರಗಳನ್ನು ಸಲ್ಲಿಸಿ', farmer_name: 'ರೈತರ ಹೆಸರು', farm_location: 'ಜಮೀನಿನ ಸ್ಥಳ', crop_name: 'ಬೆಳೆಯ ಹೆಸರು', variety: 'ತಳಿ', crop_grade: 'ಬೆಳೆ ಗ್ರೇಡ್ (ಎ/ಬಿ/ಸಿ)', quantity_kg: 'ಪ್ರಮಾಣ (ಕೆಜಿ)', harvest_date: 'ಕೊಯ್ಲು ದಿನಾಂಕ', expected_price: 'ನಿರೀಕ್ಷಿತ ಬೆಲೆ (₹/ಕೆಜಿ)', submit_and_generate_qr: 'ಸಲ್ಲಿಸಿ ಮತ್ತು QR ರಚಿಸಿ', record_created_successfully: 'ದಾಖಲೆ ಸೃಷ್ಟಿಯಾಗಿದೆ!', record_id: 'ದಾಖಲೆ ಐಡಿ', download_qr: '📥 QR ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ', select_stakeholder_category: 'ಪಾಲುದಾರರ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ', warehouse_role: '🧊 ಶೀತಲ ಸಂಗ್ರಹ ಮತ್ತು ವೇರ್‌ಹೌಸಿಂಗ್', logistics_role: '🚚 ಲಾಜಿಸ್ಟಿಕ್ಸ್', warehouse_dashboard_title: 'ವೇರ್‌ಹೌಸ್ — ಸಂಗ್ರಹವನ್ನು ಲಾಗ್ ಮಾಡಿ', warehouse_name: 'ವೇರ್‌ಹೌಸ್ ಹೆಸರು/ಐಡಿ', date_in: 'ಒಳಬರುವ ದಿನಾಂಕ', date_out: 'ಹೊರಹೋಗುವ ದಿನಾಂಕ', storage_fees: 'ಸಂಗ್ರಹ ಶುಲ್ಕ (₹)', storage_temp: 'ಸಂಗ್ರಹ ತಾಪಮಾನ ಲಾಗ್ (°C)', logistics_dashboard_title: 'ಲಾಜಿಸ್ಟಿಕ್ಸ್ — ಸಾರಿಗೆಯನ್ನು ನವೀಕರಿಸಿ', transport_vehicle_id: 'ಸಾರಿಗೆ ವಾಹನ ಐಡಿ', vehicle_number: 'ವಾಹನ ಸಂಖ್ಯೆ', driver_name: 'ಚಾಲಕರ ಹೆಸರು', shopkeeper_dashboard_title: 'ಅಂಗಡಿಯವರು — ಖರೀದಿಯನ್ನು ಲಾಗ್ ಮಾಡಿ', stock_received: 'ಸ್ಟಾಕ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ (ಕೆಜಿ)', purchase_price: 'ಮಾರಾಟ ಬೆಲೆ (₹/ಕೆಜಿ)', spoilage_wastage: 'ಕೆಡುವಿಕೆ/ವ್ಯರ್ಥ (ಕೆಜಿ)', add_purchase_to_chain: '🔗 ಸರಪಳಿಗೆ ಸೇರಿಸಿ', customer_dashboard_title: 'ಗ್ರಾಹಕರು — ಸಂಪೂರ್ಣ ಪ್ರಯಾಣವನ್ನು ವೀಕ್ಷಿಸಿ', view_record: '🔍 ದಾಖಲೆಯನ್ನು ವೀಕ್ಷಿಸಿ', initial_record_details: 'ಆರಂಭಿಕ ವಿವರಗಳು:', complete_journey: 'ಪ್ರಯಾಣದ ಸಮಯರೇಖೆ:', fetch_record: '🔍 ದಾಖಲೆಯನ್ನು ಪಡೆಯಿರಿ', fetched_record_details: 'ಪಡೆದ ದಾಖಲೆಯ ವಿವರಗಳು:', update_record: '🔗 ದಾಖಲೆಯನ್ನು ನವೀಕರಿಸಿ', enter_record_id: 'ದಾಖಲೆ ಐಡಿ ನಮೂದಿಸಿ', error_login_failed: 'ಲಾಗಿನ್ ವಿಫಲವಾಗಿದೆ. ಐಡಿ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಪರಿಶೀಲಿಸಿ.', error_role_mismatch: 'ಪಾತ್ರ ಹೊಂದಾಣಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಆಯ್ಕೆ ಮಾಡಿದ ಪಾತ್ರಕ್ಕಾಗಿ ಸರಿಯಾದ ಖಾತೆಯೊಂದಿಗೆ ಲಾಗಿನ್ ಮಾಡಿ.', error_record_not_found: 'ದಾಖಲೆ ಕಂಡುಬಂದಿಲ್ಲ', error_generic: 'ದೋಷ ಸಂಭವಿಸಿದೆ', success_login: 'ಲಾಗಿನ್ ಯಶಸ್ವಿ', success_record_created: 'ದಾಖಲೆ ಯಶಸ್ವಿಯಾಗಿ ಸೃಷ್ಟಿಯಾಗಿದೆ', success_record_updated: 'ದಾಖಲೆ ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ', success_purchase_added: 'ಖರೀದಿ ಯಶಸ್ವಿಯಾಗಿ ಸೇರಿಸಲಾಗಿದೆ', message_sent: 'ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಿದೆ (ಡೆಮೊ)!', voice_ready: 'ಧ್ವನಿ ಇನ್ಪುಟ್: ಸಿದ್ಧವಾಗಿದೆ', voice_listening: 'ಕೇಳಲಾಗುತ್ತಿದೆ...', voice_not_supported: 'ಧ್ವನಿ ಇನ್ಪುಟ್ ಬೆಂಬಲಿಸಲಾಗಿಲ್ಲ', voice_no_speech: 'ಯಾವುದೇ ಭಾಷಣ ಪತ್ತೆಯಾಗಲಿಲ್ಲ', voice_error: 'ಭಾಷಣ ಗುರುತಿಸುವಿಕೆಯಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ', price_adjusted_notification: 'ಬೆಲೆ ವ್ಯಾಪ್ತಿಯಿಂದ ಹೊರಗಿದೆ. ₹{min} ಮತ್ತು ₹{max} ನಡುವೆ ಸರಿಹೊಂದಿಸಲಾಗಿದೆ.',
+                 // New Fertilizer Translations
+                fertilizer_used: 'ಬಳಸಿದ ರಸಗೊಬ್ಬರ', fertilizer_organic: 'ಸಾವಯವ ರಸಗೊಬ್ಬರಗಳು', fertilizer_inorganic: 'ಅಜೈವಿಕ ರಸಗೊಬ್ಬರಗಳು', fertilizer_straight: 'ನೇರ ರಸಗೊಬ್ಬರಗಳು', fertilizer_multi_nutrient: 'ಬಹು-ಪೋಷಕಾಂಶದ ರಸಗೊಬ್ಬರಗಳು', fertilizer_solid: 'ಘನ ರಸಗೊಬ್ಬರಗಳು', fertilizer_liquid: 'ದ್ರವ ರಸಗೊಬ್ಬರಗಳು'
+            }
+        };
+
+        // --- LOGISTICS & STORAGE COST CONSTANTS ---
+        const costConstants = {
+            DISTANCE_KM: 2200,
+            WAREHOUSING_RATE_PER_TON_DAY: 10,
+            FTL_THRESHOLD_TONS: 10,
+            FTL_RATE_PER_KM: 55,
+            PTL_RATE_PER_TON_KM: 10
+        };
+
+        // --- STATE MANAGEMENT ---
+        let currentLanguage = 'en-US';
+        let currentView = 'website-home';
+        let currentRole = null;
+        let currentUser = null;
+        let supplyChainRecords = JSON.parse(localStorage.getItem('supplyChainRecords')) || [];
+        let userAccounts = JSON.parse(localStorage.getItem('userAccounts')) || [
+            { id: 'farmer1', password: 'password', role: 'farmer', name: 'Rajesh Kumar' },
+            { id: 'warehouse1', password: 'password', role: 'warehouse', name: 'Bengaluru Cold Storage' },
+            { id: 'logistics1', password: 'password', role: 'logistics', name: 'Speedy Transports' },
+            { id: 'shopkeeper1', password: 'password', role: 'shopkeeper', name: 'Fresh Mart' },
+            { id: 'customer1', password: 'password', role: 'customer', name: 'Test Customer' }
+        ];
+        let currentRecordForUpdate = null;
+        
+        let currentSort = { key: 'nameKey', order: 'asc' }; // Updated to sort by nameKey
+        let priceUpdateInterval = null;
+
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            createEmojiBackground();
+            document.getElementById('website-section').innerHTML = getWebsiteHTML('home');
+            document.getElementById('role-selection-page').innerHTML = getRoleSelectionHTML();
+            document.getElementById('stakeholder-category-selection-page').innerHTML = getStakeholderCategoryHTML();
+            document.getElementById('login-page').innerHTML = getLoginHTML();
+            document.getElementById('main-app').innerHTML = getMainAppHTML();
+            document.getElementById('price-trend-page').innerHTML = getPriceTrendPageHTML();
+            
+            showView('website-home');
+        });
+
+        // --- VIEW MANAGEMENT ---
+        function showView(view) {
+            currentView = view;
+            
+            if (priceUpdateInterval) clearInterval(priceUpdateInterval);
+
+            document.getElementById('website-section').style.display = 'none';
+            document.getElementById('price-trend-page').style.display = 'none';
+            document.getElementById('role-selection-page').style.display = 'none';
+            document.getElementById('stakeholder-category-selection-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'none';
+            currentRecordForUpdate = null;
+
+            if (view.startsWith('website')) {
+                const subpage = view.split('-')[1];
+                document.getElementById('website-section').innerHTML = getWebsiteHTML(subpage);
+                document.getElementById('website-section').style.display = 'block';
+
+                if (subpage === 'pricetrend') {
+                    document.getElementById('price-trend-page').style.display = 'block';
+                    document.getElementById('website-section').style.display = 'block'; // Keep navbar visible
+
+                    document.getElementById('crop-search-input-main').addEventListener('keyup', applyFiltersAndSort);
+                    document.getElementById('sort-name-btn-main').addEventListener('click', () => {
+                        if (currentSort.key === 'nameKey') { currentSort.order = currentSort.order === 'asc' ? 'desc' : 'asc'; } 
+                        else { currentSort.key = 'nameKey'; currentSort.order = 'asc'; }
+                        applyFiltersAndSort();
+                    });
+                    document.getElementById('sort-price-btn-main').addEventListener('click', () => {
+                        if (currentSort.key === 'price') { currentSort.order = currentSort.order === 'asc' ? 'desc' : 'asc'; } 
+                        else { currentSort.key = 'price'; currentSort.order = 'asc'; }
+                        applyFiltersAndSort();
+                    });
+                    applyFiltersAndSort();
+                    priceUpdateInterval = setInterval(simulatePriceUpdates, 5000);
+                }
+            } else if (view === 'role-selection') {
+                document.getElementById('role-selection-page').style.display = 'flex';
+            } else if (view === 'stakeholder-category-selection') {
+                document.getElementById('stakeholder-category-selection-page').style.display = 'flex';
+            } else if (view === 'login') {
+                document.getElementById('login-page').style.display = 'flex';
+            } else if (view.startsWith('app')) {
+                document.getElementById('main-app').style.display = 'block';
+                renderAppContent();
+            }
+            updateTextForLanguage();
         }
 
-        function startApp() {
-            websiteSection.style.display = 'none';
-            roleSelectionPage.style.display = 'flex';
+        // --- HTML TEMPLATE FUNCTIONS ---
+        
+        function getWebsiteHTML(page) {
+            const nav = `
+                <div class="navbar">
+                    <a href="#" class="logo" onclick="showView('website-home')">GREEN CHAIN</a>
+                    <div class="nav-links">
+                        <a href="#" onclick="showView('website-home')" data-translate-key="home"></a>
+                        <a href="#" onclick="showView('website-pricetrend')" data-translate-key="price_trend"></a>
+                        <a href="#" onclick="showView('website-about')" data-translate-key="about"></a>
+                        <a href="#" onclick="showView('website-contact')" data-translate-key="contact"></a>
+                    </div>
+                    <div class="nav-right">
+                        <select class="language-selector" onchange="changeLanguage(this.value)">
+                            <option value="en-US">English</option>
+                            <option value="hi-IN">हिंदी</option>
+                            <option value="kn-IN">ಕನ್ನಡ</option>
+                        </select>
+                        <button class="cta" onclick="showView('role-selection')" data-translate-key="get_started"></button>
+                    </div>
+                </div>`;
+
+            let pageContent = '';
+            if (page === 'home' || page ==='about' || page ==='contact') {
+                 pageContent = `
+                    <div class="page" id="${page}-page-content">
+                        ${page === 'home' ? `
+                        <div class="hero">
+                            <h1 data-translate-key="home_hero_title"></h1>
+                            <p data-translate-key="home_hero_subtitle"></p>
+                            <button class="cta" onclick="showView('role-selection')" data-translate-key="start_tracking_now"></button>
+                        </div>
+                        <div class="features-section">
+                            <h2 data-translate-key="why_green_chain"></h2>
+                            <div class="features-container">
+                                <div class="feature-card"><div class="icon">🔍</div><h3 data-translate-key="feature1_title"></h3><p data-translate-key="feature1_desc"></p></div>
+                                <div class="feature-card"><div class="icon">📖</div><h3 data-translate-key="feature2_title"></h3><p data-translate-key="feature2_desc"></p></div>
+                                <div class="feature-card"><div class="icon">🤝</div><h3 data-translate-key="feature3_title"></h3><p data-translate-key="feature3_desc"></p></div>
+                            </div>
+                        </div>` : ''}
+                        ${page === 'about' ? `<div id="about-page"><div class="content-section">
+                            <h1 data-translate-key="about_title_short"></h1>
+                            <p style="margin-top: 20px; font-size: 1.1rem;" data-translate-key="about_intro_q"></p>
+                            <p style="margin-top: 15px; line-height: 1.8;" data-translate-key="about_intro_p"></p>
+                            <h2 style="margin-top: 40px;" data-translate-key="how_it_works_title"></h2>
+                            <ul style="margin-top: 20px; font-size: 1.05rem;"><li data-translate-key="step1_farmer_creates"></li><li data-translate-key="step2_stakeholders_update"></li><li data-translate-key="step3_you_scan_see"></li></ul>
+                            <h2 style="margin-top: 40px;" data-translate-key="win_for_everyone_title"></h2>
+                            <ul style="margin-top: 20px; font-size: 1.05rem;"><li data-translate-key="win_for_you"></li><li data-translate-key="win_for_farmers"></li><li data-translate-key="win_for_businesses"></li></ul>
+                        </div></div>` : ''}
+                         ${page === 'contact' ? `<div class="content-section">
+                            <h1 data-translate-key="contact_title"></h1>
+                            <p style="margin-top: 20px; font-size: 1.1rem;" data-translate-key="contact_reach_out"></p>
+                            <div style="margin-top: 30px; background: #E8F5E9; padding: 20px; border-radius: 12px;"><p><strong data-translate-key="phone_label"></strong>: +91 7483631905</p><p><strong data-translate-key="email_label"></strong>: suryaprakash.s0629@gmail.com</p></div>
+                            <h2 style="margin-top: 40px;" data-translate-key="or_send_message"></h2>
+                            <div style="margin-top: 20px; background: var(--card-bg); backdrop-filter: blur(10px); padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                                <div style="margin-bottom: 20px;"><label for="contact-name" data-translate-key="name"></label><div class="input-with-voice"><input type="text" id="contact-name" data-translate-key="name" data-translate-type="placeholder"><button class="voice-input-btn" onclick="startVoiceInput('contact-name')">🎤</button></div></div>
+                                <div style="margin-bottom: 20px;"><label for="contact-message" data-translate-key="message"></label><div class="input-with-voice"><textarea id="contact-message" rows="5" data-translate-key="message" data-translate-type="placeholder"></textarea><button class="voice-input-btn" onclick="startVoiceInput('contact-message')">🎤</button></div></div>
+                                <button class="cta" onclick="sendContactMessage()" data-translate-key="send_message"></button>
+                            </div>
+                        </div>` : ''}
+                    </div>`;
+            }
+            return nav + pageContent;
         }
 
-        function selectRole(role) {
-            selectedRole = role.toLowerCase();
-            const roleText = {farmer: "Farmer", stakeholder: "Stakeholder", shopkeeper: "Shopkeeper", customer: "Customer"}[selectedRole];
-            document.getElementById('login-title').textContent = `Sign In as ${roleText}`;
-            roleSelectionPage.style.display = 'none';
-            loginPage.style.display = 'flex';
+        function getPriceTrendPageHTML() {
+            return `
+                <section class="card" style="max-width: 800px; margin: 0 auto;">
+                    <h1 data-translate-key="live_price_trend_title" style="justify-content: center;"></h1>
+                    <p id="price-update-time" class="text-center small" style="margin-top: -15px; margin-bottom: 20px;">Last updated: </p>
+                    
+                    <div class="row">
+                        <div class="col" style="flex: 2;">
+                            <input type="text" id="crop-search-input-main" placeholder="Search for a crop..." style="width: 100%;">
+                        </div>
+                        <div class="col" style="display: flex; gap: 10px;">
+                            <button id="sort-name-btn-main" style="flex: 1; background: var(--primary-gradient); color: white;">Name <span id="sort-name-icon-main"></span></button>
+                            <button id="sort-price-btn-main" style="flex: 1; background: var(--primary-gradient); color: white;">Price <span id="sort-price-icon-main"></span></button>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; max-height: 60vh; overflow-y: auto;">
+                        <ul id="crop-prices-list-main" class="row" style="flex-direction: column; gap: 12px;">
+                        </ul>
+                    </div>
+                </section>
+            `;
         }
 
-        function handleLogin(event) {
-            event.preventDefault();
-            const email = document.getElementById('email').value;
-            if (email) {
-                loginPage.style.display = 'none';
-                mainApp.style.display = 'block';
-                showDashboardForRole();
-            } else {
-                alert('Please enter a valid email.');
+        function getRoleSelectionHTML() {
+             return `<div class="selection-box"><h2 data-translate-key="select_your_role"></h2><div class="role-buttons"><button onclick="selectRole('farmer')" data-translate-key="farmer_role"></button><button onclick="selectRole('stakeholder')" data-translate-key="stakeholder_role"></button><button onclick="selectRole('shopkeeper')" data-translate-key="shopkeeper_role"></button><button onclick="selectRole('customer')" data-translate-key="customer_role"></button></div></div>`;
+        }
+        function getStakeholderCategoryHTML() {
+             return `<div class="selection-box"><h2 data-translate-key="select_stakeholder_category"></h2><div class="role-buttons"><button onclick="selectStakeholderCategory('warehouse')" data-translate-key="warehouse_role"></button><button onclick="selectStakeholderCategory('logistics')" data-translate-key="logistics_role"></button></div></div>`;
+        }
+        function getLoginHTML() {
+             return `<div class="selection-box"><h2 data-translate-key="sign_in"></h2><div style="margin-top: 20px;"><label for="user-id">User ID</label><div class="input-with-voice"><input type="text" id="user-id" placeholder="Enter your ID"><button class="voice-input-btn" onclick="startVoiceInput('user-id')">🎤</button></div></div><div style="margin-top: 12px;"><label for="password">Password</label><div class="input-with-voice"><input type="password" id="password" placeholder="Enter your password"><button class="voice-input-btn" onclick="startVoiceInput('password')">🎤</button></div></div><button class="cta" style="margin-top: 20px; width: 100%;" onclick="login()" data-translate-key="login"></button></div>`;
+        }
+        function getMainAppHTML() {
+             return `<div class="navbar"><a href="#" class="logo" onclick="showView('website-home')">GREEN CHAIN</a><div class="nav-right"><select class="language-selector" onchange="changeLanguage(this.value)"><option value="en-US">English</option><option value="hi-IN">हिंदी</option><option value="kn-IN">ಕನ್ನಡ</option></select><button onclick="logout()" data-translate-key="logout" style="background: var(--primary-gradient); color: white;"></button></div></div><div class="page" id="app-content"></div>`;
+        }
+
+        function renderAppContent() {
+            const container = document.getElementById('app-content');
+            let content = '';
+            
+            if (currentRole === 'farmer') {
+                const cropOptions = cropMarketData.map(crop => `<option value="${crop.name}">${crop.name}</option>`).join('');
+                content = `
+                    <h1 data-translate-key="farmer_dashboard_title"></h1>
+                    <section class="card">
+                        <h2 data-translate-key="submit_and_generate_qr"></h2>
+                        <div class="row"><div class="col"><label for="farmer-name" data-translate-key="farmer_name"></label><div class="input-with-voice"><input type="text" id="farmer-name" value="${currentUser.name}" readonly></div></div><div class="col"><label for="farm-location" data-translate-key="farm_location"></label><div class="input-with-voice"><input type="text" id="farm-location" placeholder="e.g., Punjab, India"><button class="voice-input-btn" onclick="startVoiceInput('farm-location')">🎤</button></div></div></div>
+                        <div class="row"><div class="col"><label for="crop-name" data-translate-key="crop_name"></label><div class="input-with-voice"><select id="crop-name"><option value="">Select a Crop</option>${cropOptions}</select></div></div><div class="col"><label for="crop-variety" data-translate-key="variety"></label><div class="input-with-voice"><input type="text" id="crop-variety" placeholder="e.g., Basmati, Alphonso"><button class="voice-input-btn" onclick="startVoiceInput('crop-variety')">🎤</button></div></div></div>
+                        <div class="row">
+                            <div class="col"><label for="crop-grade" data-translate-key="crop_grade"></label><div class="input-with-voice"><select id="crop-grade"><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option></select></div></div>
+                            <div class="col">
+                                <label for="fertilizer-used" data-translate-key="fertilizer_used"></label>
+                                <div class="input-with-voice">
+                                    <select id="fertilizer-used">
+                                        <option value="Organic Fertilizers" data-translate-key="fertilizer_organic"></option>
+                                        <option value="Inorganic Fertilizers" data-translate-key="fertilizer_inorganic"></option>
+                                        <option value="Straight Fertilizers" data-translate-key="fertilizer_straight"></option>
+                                        <option value="Multi-Nutrient Fertilizers" data-translate-key="fertilizer_multi_nutrient"></option>
+                                        <option value="Solid Fertilizers" data-translate-key="fertilizer_solid"></option>
+                                        <option value="Liquid Fertilizers" data-translate-key="fertilizer_liquid"></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row"><div class="col"><label for="quantity" data-translate-key="quantity_kg"></label><div class="input-with-voice"><input type="number" id="quantity" placeholder="e.g., 100"><button class="voice-input-btn" onclick="startVoiceInput('quantity')">🎤</button></div></div><div class="col"><label for="harvest-date" data-translate-key="harvest_date"></label><div class="input-with-voice"><input type="date" id="harvest-date"></div></div></div>
+                        <div class="row"><div class="col"><label for="expected-price" data-translate-key="expected_price"></label><div class="input-with-voice"><input type="number" id="expected-price" placeholder="e.g., 25"><button class="voice-input-btn" onclick="startVoiceInput('expected-price')">🎤</button></div></div><div class="col"></div></div>
+                        <button class="cta" style="margin-top: 20px;" onclick="submitCropDetails()" data-translate-key="submit_and_generate_qr"></button>
+                    </section>
+                    <section class="card" id="qr-result-section" style="display: none;"><h2 data-translate-key="record_created_successfully"></h2><p><strong data-translate-key="record_id"></strong> <span id="generated-record-id"></span></p><div style="margin: 20px 0;"><div id="qrcode" class="qr-wrap"></div></div><button class="cta" onclick="downloadQRCode()" data-translate-key="download_qr"></button></section>`;
+            } else if (currentRole === 'warehouse') {
+                 content = `<h1 data-translate-key="warehouse_dashboard_title"></h1><section class="card"><h2 data-translate-key="enter_record_id"></h2><div class="input-with-voice"><input type="text" id="warehouse-record-id" placeholder="e.g., FARM-1234"><button class="voice-input-btn" onclick="startVoiceInput('warehouse-record-id')">🎤</button></div><button class="cta" style="margin-top: 12px;" onclick="fetchRecordForUpdate('warehouse')" data-translate-key="fetch_record"></button></section><section class="card" id="warehouse-update-section" style="display: none;"><h2 data-translate-key="fetched_record_details"></h2><div class="record-details" id="warehouse-record-details"></div><h2 style="margin-top: 20px;" data-translate-key="update_record"></h2><div class="row"><div class="col"><label for="warehouse-name" data-translate-key="warehouse_name"></label><div class="input-with-voice"><input type="text" id="warehouse-name" value="${currentUser.name}" readonly></div></div><div class="col"><label for="storage-temp" data-translate-key="storage_temp"></label><div class="input-with-voice"><input type="text" id="storage-temp" placeholder="e.g., 4°C, 2-5°C"><button class="voice-input-btn" onclick="startVoiceInput('storage-temp')">🎤</button></div></div></div><div class="row"><div class="col"><label for="date-in" data-translate-key="date_in"></label><input type="date" id="date-in" onchange="calculateAndDisplayStorageCost()"></div><div class="col"><label for="date-out" data-translate-key="date_out"></label><input type="date" id="date-out" onchange="calculateAndDisplayStorageCost()"></div></div><div id="calculated-storage-fees-container" class="calculated-cost" style="display:none;"><span class="cost-label" data-translate-key="storage_fees"></span>: <span class="cost-value" id="calculated-storage-fees">₹0.00</span></div><button class="cta" style="margin-top: 20px;" onclick="updateWarehouseRecord()" data-translate-key="update_record"></button></section>`;
+            } else if (currentRole === 'logistics') {
+                content = `<h1 data-translate-key="logistics_dashboard_title"></h1><section class="card"><h2 data-translate-key="enter_record_id"></h2><div class="input-with-voice"><input type="text" id="logistics-record-id" placeholder="e.g., FARM-1234"><button class="voice-input-btn" onclick="startVoiceInput('logistics-record-id')">🎤</button></div><button class="cta" style="margin-top: 12px;" onclick="fetchRecordForUpdate('logistics')" data-translate-key="fetch_record"></button></section><section class="card" id="logistics-update-section" style="display: none;"><h2 data-translate-key="fetched_record_details"></h2><div class="record-details" id="logistics-record-details"></div><div id="calculated-logistics-cost-container" class="calculated-cost" style="display:none;"><span class="cost-label">Estimated Freight Cost</span>: <span class="cost-value" id="calculated-logistics-cost">₹0.00</span></div><h2 style="margin-top: 20px;" data-translate-key="update_record"></h2><div class="row"><div class="col"><label for="transport-vehicle-id" data-translate-key="transport_vehicle_id"></label><div class="input-with-voice"><input type="text" id="transport-vehicle-id" value="${currentUser.name}" readonly></div></div><div class="col"><label for="vehicle-number" data-translate-key="vehicle_number"></label><div class="input-with-voice"><input type="text" id="vehicle-number" placeholder="e.g., KA01AB1234"><button class="voice-input-btn" onclick="startVoiceInput('vehicle-number')">🎤</button></div></div></div><div><label for="driver-name" data-translate-key="driver_name"></label><div class="input-with-voice"><input type="text" id="driver-name" placeholder="e.g., Suresh Gowda"><button class="voice-input-btn" onclick="startVoiceInput('driver-name')">🎤</button></div></div><button class="cta" style="margin-top: 20px;" onclick="updateLogisticsRecord()" data-translate-key="update_record"></button></section>`;
+            } else if (currentRole === 'shopkeeper') {
+                 content = `<h1 data-translate-key="shopkeeper_dashboard_title"></h1><section class="card"><h2 data-translate-key="enter_record_id"></h2><div class="input-with-voice"><input type="text" id="shopkeeper-record-id" placeholder="e.g., FARM-1234"><button class="voice-input-btn" onclick="startVoiceInput('shopkeeper-record-id')">🎤</button></div><button class="cta" style="margin-top: 12px;" onclick="fetchRecordForUpdate('shopkeeper')" data-translate-key="fetch_record"></button></section><section class="card" id="shopkeeper-update-section" style="display: none;"><h2 data-translate-key="fetched_record_details"></h2><div class="record-details" id="shopkeeper-record-details"></div><h2 style="margin-top: 20px;" data-translate-key="update_record"></h2><div class="row"><div class="col"><label for="stock-received" data-translate-key="stock_received"></label><div class="input-with-voice"><input type="number" id="stock-received" placeholder="e.g., 95"><button class="voice-input-btn" onclick="startVoiceInput('stock-received')">🎤</button></div></div><div class="col"><label for="purchase-price" data-translate-key="purchase_price"></label><div class="input-with-voice"><input type="number" id="purchase-price" placeholder="e.g., 35"><button class="voice-input-btn" onclick="startVoiceInput('purchase-price')">🎤</button></div></div></div><div><label for="spoilage-wastage" data-translate-key="spoilage_wastage"></label><div class="input-with-voice"><input type="number" id="spoilage-wastage" placeholder="e.g., 5"><button class="voice-input-btn" onclick="startVoiceInput('spoilage-wastage')">🎤</button></div></div><button class="cta" style="margin-top: 20px;" onclick="updateShopkeeperRecord()" data-translate-key="add_purchase_to_chain"></button></section>`;
+            } else if (currentRole === 'customer') {
+                content = `<h1 data-translate-key="customer_dashboard_title"></h1><section class="card"><h2 data-translate-key="enter_record_id"></h2><div class="input-with-voice"><input type="text" id="customer-record-id" placeholder="e.g., FARM-1234"><button class="voice-input-btn" onclick="startVoiceInput('customer-record-id')">🎤</button></div><button class="cta" style="margin-top: 12px;" onclick="fetchCustomerRecord()" data-translate-key="view_record"></button></section><section class="card" id="customer-record-section" style="display: none;"><h2 data-translate-key="initial_record_details"></h2><div class="record-details" id="customer-initial-details"></div><h2 style="margin-top: 20px;" data-translate-key="complete_journey"></h2><div id="customer-journey-timeline"></div></section>`;
+            }
+            container.innerHTML = content;
+            
+            if (currentRole === 'farmer') {
+                document.getElementById('expected-price').addEventListener('change', validateExpectedPrice);
+                document.getElementById('crop-name').addEventListener('change', updatePricePlaceholder);
+            }
+
+            updateTextForLanguage();
+        }
+
+        // --- FARMER-SPECIFIC FUNCTIONS ---
+        function updatePricePlaceholder() {
+            const priceInput = document.getElementById('expected-price');
+            priceInput.value = ''; 
+            const selectedCropName = document.getElementById('crop-name').value;
+            const crop = cropMarketData.find(c => c.name === selectedCropName);
+            if(crop){ priceInput.placeholder = `Market price: ₹${crop.price}`; } else { priceInput.placeholder = 'e.g., 25'; }
+        }
+
+        function validateExpectedPrice() {
+            const priceInput = document.getElementById('expected-price');
+            const selectedCropName = document.getElementById('crop-name').value;
+            if (!selectedCropName || !priceInput.value) return;
+            const crop = cropMarketData.find(c => c.name === selectedCropName);
+            if (!crop) return;
+            const marketPrice = crop.price; const enteredPrice = parseFloat(priceInput.value); const limit = 15; 
+            const minPrice = marketPrice - limit; const maxPrice = marketPrice + limit;
+            let adjustedPrice = enteredPrice; let wasAdjusted = false;
+            if (enteredPrice > maxPrice) { adjustedPrice = maxPrice; wasAdjusted = true; } 
+            else if (enteredPrice < minPrice && enteredPrice >= 0) { adjustedPrice = minPrice < 0 ? 0.01 : minPrice; wasAdjusted = true; }
+            if (wasAdjusted) {
+                priceInput.value = adjustedPrice.toFixed(2);
+                showNotification(translate('price_adjusted_notification', {min: minPrice.toFixed(2), max: maxPrice.toFixed(2)}), 'error');
             }
         }
 
-        function showDashboardForRole() {
-            ['farmer', 'stakeholder', 'shopkeeper', 'customer'].forEach(roleId => document.getElementById(roleId).style.display = 'none');
-            const farmerQR = document.getElementById('farmerQrCodeDisplay');
-            if (farmerQR) farmerQR.style.display = 'none';
-            if (selectedRole) document.getElementById(selectedRole).style.display = 'block';
+        // --- ROLE AND LOGIN ---
+        function selectRole(role) {
+            currentRole = role;
+            if (role === 'stakeholder') { showView('stakeholder-category-selection'); } else { showView('login'); }
+        }
+        function selectStakeholderCategory(category) { currentRole = category; showView('login'); }
+        function login() {
+            const userId = document.getElementById('user-id').value; const password = document.getElementById('password').value;
+            const user = userAccounts.find(acc => acc.id === userId && acc.password === password);
+            if (!user) { showNotification(translate('error_login_failed'), 'error'); return; }
+            if (user.role !== currentRole) { showNotification(translate('error_role_mismatch'), 'error'); return; }
+            currentUser = user; showNotification(translate('success_login'), 'success'); showView(`app-${currentRole}`);
+        }
+        function logout() { currentUser = null; currentRole = null; showView('website-home'); }
+
+        // --- SUPPLY CHAIN RECORD FUNCTIONS ---
+        function submitCropDetails() {
+            const recordId = 'FARM-' + Math.floor(1000 + Math.random() * 9000);
+            const record = {
+                id: recordId, farmerName: document.getElementById('farmer-name').value, farmLocation: document.getElementById('farm-location').value,
+                cropName: document.getElementById('crop-name').value, cropVariety: document.getElementById('crop-variety').value,
+                cropGrade: document.getElementById('crop-grade').value, quantity: document.getElementById('quantity').value,
+                harvestDate: document.getElementById('harvest-date').value, expectedPrice: document.getElementById('expected-price').value,
+                fertilizerUsed: document.getElementById('fertilizer-used').value, // Added fertilizer data
+                chain: [{ action: 'Harvested', by: document.getElementById('farmer-name').value, timestamp: new Date().toISOString(), details: `Harvested ${document.getElementById('quantity').value}kg of ${document.getElementById('crop-name').value}` }]
+            };
+            supplyChainRecords.push(record); localStorage.setItem('supplyChainRecords', JSON.stringify(supplyChainRecords));
+            document.getElementById('generated-record-id').textContent = recordId;
+            document.getElementById('qr-result-section').style.display = 'block';
+            const qrElement = document.getElementById('qrcode'); qrElement.innerHTML = '';
+            new QRCode(qrElement, { text: recordId, width: 200, height: 200 });
+            showNotification(translate('success_record_created'), 'success');
         }
 
-        function logout() {
-            mainApp.style.display = 'none';
-            websiteSection.style.display = 'block';
-            showPage('home-page');
-            selectedRole = '';
-            document.getElementById('email').value = '';
-            document.getElementById('password').value = '';
+        function downloadQRCode() {
+            const canvas = document.querySelector('#qrcode canvas'); if(!canvas) return; const url = canvas.toDataURL('image/png');
+            const a = document.createElement('a'); a.href = url; a.download = `qrcode-${document.getElementById('generated-record-id').textContent}.png`; a.click();
         }
 
+        function fetchRecordForUpdate(role) {
+            const recordId = document.getElementById(`${role}-record-id`).value;
+            const record = supplyChainRecords.find(r => r.id === recordId);
+            if (record) {
+                currentRecordForUpdate = record;
+                document.getElementById(`${role}-record-details`).innerHTML = `<p><strong>${translate('crop_name')}:</strong> ${record.cropName} (${record.cropVariety})</p><p><strong>${translate('quantity_kg')}:</strong> ${record.quantity}kg</p><p><strong>${translate('harvest_date')}:</strong> ${record.harvestDate}</p>`;
+                document.getElementById(`${role}-update-section`).style.display = 'block';
+                if (role === 'logistics') { calculateAndDisplayLogisticsCost(); }
+                if (role === 'warehouse') {
+                    document.getElementById('calculated-storage-fees-container').style.display = 'none';
+                    document.getElementById('calculated-storage-fees').textContent = '₹0.00';
+                    document.getElementById('date-in').value = ''; document.getElementById('date-out').value = '';
+                }
+            } else {
+                currentRecordForUpdate = null; showNotification(translate('error_record_not_found'), 'error');
+                document.getElementById(`${role}-update-section`).style.display = 'none';
+            }
+        }
+        
+        function clearUpdateForm(role) {
+            document.getElementById(`${role}-record-id`).value = '';
+            document.getElementById(`${role}-update-section`).style.display = 'none';
+            const form = document.getElementById(`${role}-update-section`);
+            if (form) { form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"]').forEach(input => { if (!input.readOnly) input.value = ''; }); }
+        }
+
+        // --- COST CALCULATION FUNCTIONS ---
+        function calculateAndDisplayStorageCost() {
+            const dateIn = document.getElementById('date-in').value; const dateOut = document.getElementById('date-out').value;
+            const costContainer = document.getElementById('calculated-storage-fees-container'); const costEl = document.getElementById('calculated-storage-fees');
+            if (dateIn && dateOut && currentRecordForUpdate) {
+                const startDate = new Date(dateIn); const endDate = new Date(dateOut);
+                if (endDate < startDate) { costEl.textContent = 'Invalid Dates'; costContainer.style.display = 'block'; return; }
+                const diffTime = Math.abs(endDate - startDate); const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                const storageDays = diffDays === 0 ? 1 : diffDays;
+                const weightTons = parseFloat(currentRecordForUpdate.quantity) / 1000;
+                const totalCost = storageDays * weightTons * costConstants.WAREHOUSING_RATE_PER_TON_DAY;
+                costEl.textContent = `₹${totalCost.toFixed(2)}`; costContainer.style.display = 'block';
+            } else { costContainer.style.display = 'none'; }
+        }
+
+        function calculateAndDisplayLogisticsCost() {
+            if (!currentRecordForUpdate) return;
+            const weightTons = parseFloat(currentRecordForUpdate.quantity) / 1000; let freightCost = 0;
+            if (weightTons >= costConstants.FTL_THRESHOLD_TONS) { freightCost = costConstants.DISTANCE_KM * costConstants.FTL_RATE_PER_KM; } 
+            else { freightCost = costConstants.DISTANCE_KM * costConstants.PTL_RATE_PER_TON_KM * weightTons; }
+            document.getElementById('calculated-logistics-cost').textContent = `₹${freightCost.toFixed(2)}`;
+            document.getElementById('calculated-logistics-cost-container').style.display = 'block';
+        }
+
+        // --- RECORD UPDATE FUNCTIONS ---
+        function updateWarehouseRecord() {
+            const recordId = document.getElementById('warehouse-record-id').value; const record = supplyChainRecords.find(r => r.id === recordId);
+            if (record) {
+                const calculatedFee = document.getElementById('calculated-storage-fees').textContent;
+                record.chain.push({ action: 'Stored', by: document.getElementById('warehouse-name').value, timestamp: new Date().toISOString(), details: `Stored from ${document.getElementById('date-in').value} to ${document.getElementById('date-out').value}. Calculated Fees: ${calculatedFee}` });
+                localStorage.setItem('supplyChainRecords', JSON.stringify(supplyChainRecords)); showNotification(translate('success_record_updated'), 'success'); clearUpdateForm('warehouse');
+            }
+        }
+        function updateLogisticsRecord() {
+            const recordId = document.getElementById('logistics-record-id').value; const record = supplyChainRecords.find(r => r.id === recordId);
+            if (record) {
+                const calculatedCost = document.getElementById('calculated-logistics-cost').textContent;
+                record.chain.push({ action: 'Transported', by: document.getElementById('transport-vehicle-id').value, timestamp: new Date().toISOString(), details: `Transported by ${document.getElementById('driver-name').value} (Vehicle: ${document.getElementById('vehicle-number').value}). Estimated Freight Cost: ${calculatedCost}` });
+                localStorage.setItem('supplyChainRecords', JSON.stringify(supplyChainRecords)); showNotification(translate('success_record_updated'), 'success'); clearUpdateForm('logistics');
+            }
+        }
+        function updateShopkeeperRecord() {
+            const recordId = document.getElementById('shopkeeper-record-id').value; const record = supplyChainRecords.find(r => r.id === recordId);
+            if (record) {
+                record.chain.push({ action: 'Purchased', by: currentUser.name, timestamp: new Date().toISOString(), details: `Purchased ${document.getElementById('stock-received').value}kg at ₹${document.getElementById('purchase-price').value}/kg` });
+                localStorage.setItem('supplyChainRecords', JSON.stringify(supplyChainRecords)); showNotification(translate('success_purchase_added'), 'success'); clearUpdateForm('shopkeeper');
+            }
+        }
+        function fetchCustomerRecord() {
+            const recordId = document.getElementById('customer-record-id').value; const record = supplyChainRecords.find(r => r.id === recordId);
+            const detailsContainer = document.getElementById('customer-record-section');
+            if (record) {
+                // Added fertilizer info to the customer view
+                const fertilizerInfo = record.fertilizerUsed ? `<p><strong data-translate-key="fertilizer_used"></strong>: ${record.fertilizerUsed}</p>` : '';
+                document.getElementById('customer-initial-details').innerHTML = `<p><strong data-translate-key="farmer_name"></strong>: ${record.farmerName}</p><p><strong data-translate-key="farm_location"></strong>: ${record.farmLocation}</p><p><strong data-translate-key="crop_name"></strong>: ${record.cropName} (${record.cropVariety}) - ${record.cropGrade}</p>${fertilizerInfo}<p><strong data-translate-key="quantity_kg"></strong>: ${record.quantity}kg</p><p><strong data-translate-key="harvest_date"></strong>: ${record.harvestDate}</p>`;
+                let timelineHTML = record.chain.map(entry => { const date = new Date(entry.timestamp).toLocaleString(); return `<div class="chain-entry"><p><strong>${entry.action}</strong> by ${entry.by} on ${date}</p><p class="small">${entry.details}</p></div>`; }).join('');
+                document.getElementById('customer-journey-timeline').innerHTML = timelineHTML; detailsContainer.style.display = 'block';
+            } else { showNotification(translate('error_record_not_found'), 'error'); detailsContainer.style.display = 'none'; }
+            updateTextForLanguage();
+        }
+
+        // --- Price Trend Functions ---
+        function simulatePriceUpdates() {
+            masterCropData.forEach(crop => {
+                const percentageChange = (Math.random() - 0.49) * 0.02;
+                const priceChange = Math.round(crop.price * percentageChange);
+                crop.price = Math.max(100, crop.price + priceChange);
+                crop.change = priceChange;
+            });
+            applyFiltersAndSort();
+            const timeEl = document.getElementById('price-update-time');
+            if (timeEl) timeEl.textContent = `Last updated: ${new Date().toLocaleString()}`;
+        }
+
+        function renderCropList(data) {
+            const listContainer = document.getElementById('crop-prices-list-main');
+            if (!listContainer) return;
+            listContainer.innerHTML = '';
+            if (data.length === 0) {
+                listContainer.innerHTML = `<li class="p-4 text-center text-gray-500">No crops match your search.</li>`; return;
+            }
+            data.forEach(crop => {
+                const isPositive = crop.change >= 0;
+                const trendColor = isPositive ? 'text-green-500' : 'text-red-500';
+                const trendIcon = isPositive ? '▲' : '▼';
+                const li = document.createElement('li');
+                li.className = 'record-details flex justify-between items-center';
+                // UPDATED: Use translated crop name
+                li.innerHTML = `
+                    <div><p class="font-bold text-lg text-gray-800">${cropTranslations[currentLanguage][crop.nameKey] || crop.nameKey}</p><p class="text-xs text-gray-500">per ${crop.unit}</p></div>
+                    <div class="text-right"><p class="font-semibold text-lg text-gray-900">₹${crop.price.toLocaleString('en-IN')}</p><div class="flex items-center justify-end text-sm ${trendColor}"><span>${trendIcon}</span><span>${isPositive ? '+' : ''}${crop.change}</span></div></div>`;
+                listContainer.appendChild(li);
+            });
+        }
+
+        function updateSortIcons() {
+            const nameIcon = document.getElementById('sort-name-icon-main');
+            const priceIcon = document.getElementById('sort-price-icon-main');
+            if (nameIcon) nameIcon.textContent = currentSort.key === 'nameKey' ? (currentSort.order === 'asc' ? '↓' : '↑') : '';
+            if (priceIcon) priceIcon.textContent = currentSort.key === 'price' ? (currentSort.order === 'asc' ? '↓' : '↑') : '';
+        }
+
+        function applyFiltersAndSort() {
+            const searchInput = document.getElementById('crop-search-input-main'); if (!searchInput) return;
+            const searchTerm = searchInput.value.toLowerCase();
+            let filteredData = masterCropData.filter(crop => {
+                // UPDATED: Search across all languages
+                const nameEN = cropTranslations['en-US'][crop.nameKey].toLowerCase();
+                const nameHI = cropTranslations['hi-IN'][crop.nameKey].toLowerCase();
+                const nameKN = cropTranslations['kn-IN'][crop.nameKey].toLowerCase();
+                return nameEN.includes(searchTerm) || nameHI.includes(searchTerm) || nameKN.includes(searchTerm);
+            });
+            filteredData.sort((a, b) => {
+                let valA, valB;
+                if (currentSort.key === 'nameKey') {
+                    // UPDATED: Sort by translated name
+                    valA = cropTranslations[currentLanguage][a.nameKey].toLowerCase();
+                    valB = cropTranslations[currentLanguage][b.nameKey].toLowerCase();
+                } else {
+                    valA = a[currentSort.key]; valB = b[currentSort.key];
+                }
+                if (valA < valB) return currentSort.order === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSort.order === 'asc' ? 1 : -1;
+                return 0;
+            });
+            renderCropList(filteredData); updateSortIcons();
+        }
+
+
+        // --- TRANSLATION AND TTS ---
+        function changeLanguage(langCode) {
+            currentLanguage = langCode;
+            updateTextForLanguage();
+            // Re-render price list with new language if visible
+            if (currentView === 'website-pricetrend') {
+                applyFiltersAndSort();
+            }
+        }
+        function translate(key, replacements = {}) {
+            let text = (translations[currentLanguage] && translations[currentLanguage][key]) || translations['en-US'][key] || key;
+            for (const placeholder in replacements) { text = text.replace(new RegExp(`\\{${placeholder}\\}`, 'g'), replacements[placeholder]); }
+            return text;
+        }
+        function updateTextForLanguage() {
+            document.querySelectorAll('[data-translate-key]').forEach(el => {
+                const key = el.dataset.translateKey; const translation = translate(key);
+                if (el.dataset.translateType === 'placeholder') { el.placeholder = translation; } else { el.innerHTML = translation; }
+            });
+            document.querySelectorAll('.language-selector').forEach(sel => sel.value = currentLanguage);
+            addSpeakerIcons();
+        }
+
+        function addSpeakerIcons() {
+            document.querySelectorAll('.tts-button').forEach(btn => btn.remove());
+            document.querySelectorAll('h1, h2, h3, label, li, p').forEach(el => {
+                const text = el.textContent.trim();
+                if (text && text.length > 3 && !el.querySelector('button')) {
+                    const btn = document.createElement('button'); btn.className = 'tts-button'; btn.innerHTML = '🔊';
+                    btn.onclick = (e) => { e.stopPropagation(); speakText(text); }; el.appendChild(btn);
+                }
+            });
+        }
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); 
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLanguage; window.speechSynthesis.speak(utterance);
+            }
+        }
+        function startVoiceInput(inputId) {
+            if (!('webkitSpeechRecognition' in window)) { showNotification(translate('voice_not_supported'), 'error'); return; }
+            const recognition = new webkitSpeechRecognition(); recognition.lang = currentLanguage;
+            const voiceStatus = document.getElementById('voice-status');
+            voiceStatus.textContent = translate('voice_listening'); voiceStatus.classList.add('show', 'listening');
+            recognition.onresult = (event) => { document.getElementById(inputId).value = event.results[0][0].transcript; };
+            recognition.onend = () => { voiceStatus.textContent = translate('voice_ready'); voiceStatus.classList.remove('listening'); setTimeout(() => voiceStatus.classList.remove('show'), 2000); };
+            recognition.onerror = (event) => { showNotification(translate('voice_error') + ': ' + event.error, 'error'); };
+            recognition.start();
+        }
+
+        // --- UTILITY FUNCTIONS ---
         function createEmojiBackground() {
-            const container = document.getElementById('emoji-background');
-            if (!container) return;
-            const emojis = ['🍅', '🥕', '🌽', '🥬', '🌾', '🍓', '🍆', '🥦'];
-            const count = 30;
-            for (let i = 0; i < count; i++) {
-                const emoji = document.createElement('span');
-                emoji.classList.add('emoji');
-                emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-                emoji.style.left = `${Math.random() * 100}vw`;
-                emoji.style.animationDuration = `${Math.random() * 15 + 10}s`;
-                emoji.style.animationDelay = `${Math.random() * 10}s`;
+            const emojis = ['🌱', '🌿', '🍃', '🥬', '🥦', '🥕', '🌽', '🍅', '🥔', '🌾', '🍎', '🍇'];
+            const container = document.getElementById('emoji-background'); container.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const emoji = document.createElement('div'); emoji.className = 'emoji'; emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = Math.random() * 100 + '%'; emoji.style.animationDuration = (Math.random() * 15 + 20) + 's';
+                emoji.style.animationDelay = Math.random() * 25 + 's'; emoji.style.fontSize = (Math.random() * 2 + 1.5) + 'rem';
                 container.appendChild(emoji);
             }
         }
-        createEmojiBackground();
-
-        // --- Core Blockchain & Data Utilities ---
-        // (Functionality is unchanged from the previous working version)
-        function uid(p = 'rec') { return `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`; }
-        async function sha256(str) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
-        function loadDb(key) { return JSON.parse(localStorage.getItem(key) || '{}'); }
-        function saveDb(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
-        
-        async function pushBlock(recordId, action, data) {
-            const chain = JSON.parse(localStorage.getItem('chain') || '[]');
-            const prevHash = chain.length ? chain[chain.length - 1].hash : '0'.repeat(64);
-            const block = { index: chain.length, timestamp: new Date().toISOString(), recordId, action, data, prevHash };
-            block.hash = await sha256(`${block.prevHash}${block.recordId}${block.action}${JSON.stringify(block.data)}${block.timestamp}`);
-            chain.push(block);
-            localStorage.setItem('chain', JSON.stringify(chain));
+        function showNotification(message, type) {
+            const notificationArea = document.getElementById('notification-area'); const notification = document.createElement('div');
+            notification.className = `notification ${type}`; notification.textContent = message; notificationArea.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 10);
+            setTimeout(() => { notification.classList.remove('show'); setTimeout(() => notificationArea.removeChild(notification), 300); }, 3000);
         }
-
-        function renderQR(text, elementId) {
-            const el = document.getElementById(elementId);
-            if (!el) return;
-            el.innerHTML = '';
-            new QRCode(el, { text, width: 200, height: 200 });
+        function sendContactMessage() {
+            if (document.getElementById('contact-name').value && document.getElementById('contact-message').value) {
+                showNotification(translate('message_sent'), 'success');
+                document.getElementById('contact-name').value = ''; document.getElementById('contact-message').value = '';
+            }
         }
-        function downloadQR(selector) {
-            const canvas = document.querySelector(`${selector} canvas`);
-            if (!canvas) { alert('No QR generated'); return; }
-            const a = document.createElement('a');
-            a.href = canvas.toDataURL('image/png');
-            a.download = 'green-chain-qr.png';
-            a.click();
-        }
-
-        function displayRecordDetails(record, elementId) {
-            const container = document.getElementById(elementId);
-            if (!record) { container.innerHTML = `<p>Record not found.</p>`; return; }
-            container.innerHTML = `
-                <p><strong>Record ID:</strong> ${record.id}</p>
-                <p><strong>Farmer Name:</strong> ${record.farmerName}</p>
-                <p><strong>Crop:</strong> ${record.cropName} (${record.variety})</p>
-                <p><strong>Initial Quantity:</strong> ${record.quantity} kg</p>
-                <p><strong>Harvest Date:</strong> ${record.harvestDate}</p>
-            `;
-        }
-        
-        // --- This function populates the empty card sections when the app loads ---
-        function populateAppCards() {
-            document.getElementById('farmer').innerHTML = `<h2>🧑‍🌾 Farmer — Submit Crop Details</h2><label>Farmer Name</label><input id="farmerName" type="text" placeholder="e.g., Raju Kumar"><div class="row"><div class="col"><label>Crop Name</label><input id="cropName" type="text" placeholder="e.g., Tomato"></div><div class="col"><label>Variety</label><input id="variety" type="text" placeholder="e.g., Roma"></div></div><div class="row"><div class="col"><label>Quantity (kg)</label><input id="quantity" type="number" min="0" value="100"></div><div class="col"><label>Harvest Date</label><input id="harvestDate" type="date"></div></div><div style="margin-top: 20px;"><button class="cta" id="submitRecordBtn">🌿 Submit & Generate QR</button></div><div id="farmerQrCodeDisplay" style="display:none; margin-top: 25px; text-align: center; border-top: 1px solid var(--border-color); padding-top: 25px;"><h3>Record Created Successfully!</h3><p>Record ID: <strong id="farmerRecordId" style="font-family: monospace; user-select: all; background: #eee; padding: 3px 6px; border-radius: 4px;"></strong></p><div class="qr-wrap"><div id="farmerQrCode"></div></div><button class="cta" id="farmerDownloadQrBtn">📥 Download QR</button></div>`;
-            document.getElementById('stakeholder').innerHTML = `<h2>🚚 Stakeholder — Add Margin</h2><label for="stakeholderInput">Enter Record ID to fetch data</label><input id="stakeholderInput" type="text" placeholder="Paste record ID from farmer" /><div style="margin-top:15px"><button class="fetch-btn" id="stakeholderFetchBtn">🔍 Fetch Record</button></div><div id="stakeholderFetched" style="display:none; margin-top:20px;"><h3>Fetched Record Details:</h3><div id="stakeholderRecordDetails" class="record-details"></div><div class="row" style="margin-top:20px;"><div class="col"><label for="stakeholderMargin">Margin to add (₹ per kg)</label><input id="stakeholderMargin" type="number" value="0" /></div></div><div style="margin-top:15px"><button class="cta" id="applyStakeholderBtn">🔗 Add Margin to Chain</button></div></div>`;
-            document.getElementById('shopkeeper').innerHTML = `<h2>🏪 Shopkeeper — Log Purchase</h2><label for="shopkeeperInput">Enter Record ID to fetch data</label><input id="shopkeeperInput" type="text" placeholder="Paste record ID" /><div style="margin-top:15px"><button class="fetch-btn" id="shopkeeperFetchBtn">🔍 Fetch Record</button></div><div id="shopkeeperFetched" style="display:none; margin-top:20px;"><h3>Fetched Record Details:</h3><div id="shopkeeperRecordDetails" class="record-details"></div><div class="row" style="margin-top:20px;"><div class="col"><label for="purchasePrice">Purchase price (₹ per kg)</label><input id="purchasePrice" type="number" value="0"></div><div class="col"><label for="purchaseQty">Quantity purchased (kg)</label><input id="purchaseQty" type="number" value="0"></div></div><div style="margin-top:15px"><button class="cta" id="applyShopkeeperBtn">🔗 Add Purchase to Chain</button></div></div>`;
-            document.getElementById('customer').innerHTML = `<h2>🛒 Customer — View Full Product Journey</h2><label for="customerInput">Enter Record ID to view history</label><input id="customerInput" type="text" placeholder='Enter final record ID'><div style="margin-top:15px"><button class="fetch-btn" id="customerFetchBtn">🔍 View Record</button></div><div id="customer-view" style="display: none; margin-top: 25px;"><h3>Initial Record Details:</h3><div id="customerRecordDetails" class="record-details"></div><h3 style="margin-top:25px;">Complete Journey (Timeline):</h3><div id="chainList" style="border-radius:12px; background:#fff; border:1px solid var(--border-color); max-height:400px; overflow:auto; margin-top:15px;"></div></div>`;
-        }
-        populateAppCards();
-
-        // --- Event Listeners ---
-        document.getElementById('submitRecordBtn').addEventListener('click', async () => {
-            const farmerName = document.getElementById('farmerName').value.trim();
-            if (!farmerName) { alert('Please enter Farmer Name.'); return; }
-            const recordId = uid('rec');
-            const record = { id: recordId, farmerName, cropName: document.getElementById('cropName').value.trim(), variety: document.getElementById('variety').value.trim(), quantity: document.getElementById('quantity').value, harvestDate: document.getElementById('harvestDate').value, createdAt: new Date().toISOString() };
-            record.hash = await sha256(JSON.stringify(record));
-            const recordsDb = loadDb('records');
-            recordsDb[recordId] = record;
-            saveDb('records', recordsDb);
-            await pushBlock(recordId, 'FARMER_CREATED', { farmerName: record.farmerName, crop: record.cropName, hash: record.hash });
-            const payload = JSON.stringify({ recordId });
-            document.getElementById('farmerQrCodeDisplay').style.display = 'block';
-            document.getElementById('farmerRecordId').textContent = recordId;
-            renderQR(payload, 'farmerQrCode');
-        });
-        document.getElementById('stakeholderFetchBtn').addEventListener('click', () => {
-            const recId = document.getElementById('stakeholderInput').value.trim();
-            const record = loadDb('records')[recId];
-            if (record) { displayRecordDetails(record, 'stakeholderRecordDetails'); document.getElementById('stakeholderFetched').style.display = 'block'; } else { alert('Record not found!'); }
-        });
-        document.getElementById('applyStakeholderBtn').addEventListener('click', async () => {
-            const recId = document.getElementById('stakeholderInput').value.trim();
-            if (!loadDb('records')[recId]) { alert('Record not found.'); return; }
-            const margin = document.getElementById('stakeholderMargin').value;
-            await pushBlock(recId, 'STAKEHOLDER_MARGIN_ADDED', { marginPerKg: `₹${margin}` });
-            alert(`Margin of ₹${margin} added to the history of record ${recId}.`);
-            document.getElementById('stakeholderFetched').style.display = 'none';
-            document.getElementById('stakeholderInput').value = '';
-        });
-        document.getElementById('shopkeeperFetchBtn').addEventListener('click', () => {
-            const recId = document.getElementById('shopkeeperInput').value.trim();
-            const record = loadDb('records')[recId];
-            if (record) { displayRecordDetails(record, 'shopkeeperRecordDetails'); document.getElementById('shopkeeperFetched').style.display = 'block'; } else { alert('Record not found!'); }
-        });
-        document.getElementById('applyShopkeeperBtn').addEventListener('click', async () => {
-            const recId = document.getElementById('shopkeeperInput').value.trim();
-            if (!loadDb('records')[recId]) { alert('Record not found.'); return; }
-            const price = document.getElementById('purchasePrice').value;
-            const qty = document.getElementById('purchaseQty').value;
-            await pushBlock(recId, 'SHOPKEEPER_PURCHASED', { purchasePrice: `₹${price}/kg`, quantity: `${qty} kg` });
-            alert(`Purchase added to the history of record ${recId}.`);
-            document.getElementById('shopkeeperFetched').style.display = 'none';
-            document.getElementById('shopkeeperInput').value = '';
-        });
-        document.getElementById('customerFetchBtn').addEventListener('click', () => {
-            const recId = document.getElementById('customerInput').value.trim();
-            const record = loadDb('records')[recId];
-            if (!record) { alert('Record not found!'); return; }
-            document.getElementById('customer-view').style.display = 'block';
-            displayRecordDetails(record, 'customerRecordDetails');
-            const chain = JSON.parse(localStorage.getItem('chain') || '[]').filter(b => b.recordId === recId);
-            const listEl = document.getElementById('chainList');
-            if (chain.length === 0) { listEl.innerHTML = `<p>No history found for this record.</p>`; return; }
-            listEl.innerHTML = chain.map(b => `<div class="chain-entry"><p><strong>Action:</strong> ${b.action.replace(/_/g, ' ')}</p><p><strong>Timestamp:</strong> ${new Date(b.timestamp).toLocaleString()}</p><p><strong>Data Added:</strong></p><pre>${JSON.stringify(b.data, null, 2)}</pre></div>`).join('');
-        });
-        document.getElementById('farmerDownloadQrBtn').addEventListener('click', () => downloadQR('#farmerQrCode'));
     </script>
 </body>
 </html>
